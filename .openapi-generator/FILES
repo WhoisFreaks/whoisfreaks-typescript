@@ -5,6 +5,7 @@ README.md
 package.json
 src/apis/ASNWHOISApi.ts
 src/apis/AccountApi.ts
+src/apis/ContactDetailsApi.ts
 src/apis/DNSApi.ts
 src/apis/DatabasesASNWHOISApi.ts
 src/apis/DatabasesDNSApi.ts
@@ -22,6 +23,7 @@ src/apis/GeolocationApi.ts
 src/apis/IPReputationApi.ts
 src/apis/IPWHOISApi.ts
 src/apis/SSLApi.ts
+src/apis/SignupFraudDetectionApi.ts
 src/apis/SubdomainsApi.ts
 src/apis/TyposquattingApi.ts
 src/apis/WHOISApi.ts
@@ -40,6 +42,8 @@ src/models/BulkGeolocationRequest.ts
 src/models/BulkWhoisItem.ts
 src/models/BulkWhoisRequest.ts
 src/models/BulkWhoisResponse.ts
+src/models/ContactDetail.ts
+src/models/ContactDetailsResponse.ts
 src/models/CountryMetadata.ts
 src/models/Currency.ts
 src/models/DatabaseFileStatus.ts
@@ -85,6 +89,14 @@ src/models/ReverseDnsResponse.ts
 src/models/ReverseWhoisResponse.ts
 src/models/RiskCategory.ts
 src/models/Route.ts
+src/models/SignupFraudDomain.ts
+src/models/SignupFraudDomainReputation.ts
+src/models/SignupFraudDomainReputationPivotMatchesInner.ts
+src/models/SignupFraudEmail.ts
+src/models/SignupFraudIp.ts
+src/models/SignupFraudReason.ts
+src/models/SignupFraudRequest.ts
+src/models/SignupFraudResponse.ts
 src/models/SnapshotStatus.ts
 src/models/SslAlternateNames.ts
 src/models/SslAuthorityInfo.ts
