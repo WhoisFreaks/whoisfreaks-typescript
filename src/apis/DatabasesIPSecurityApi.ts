@@ -53,7 +53,7 @@ export interface DatabasesIPSecurityApiInterface {
     dbIpSecurity(requestParameters: DbIpSecurityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
-     * IP Security Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP security snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * @summary IP Security Snapshot Status
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -62,7 +62,7 @@ export interface DatabasesIPSecurityApiInterface {
     dbIpSecurityStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SnapshotStatus>>;
 
     /**
-     * IP Security Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP security snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP Security Snapshot Status
      */
     dbIpSecurityStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SnapshotStatus>;
@@ -119,17 +119,13 @@ export class DatabasesIPSecurityApi extends runtime.BaseAPI implements Databases
     }
 
     /**
-     * IP Security Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP security snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP Security Snapshot Status
      */
     async dbIpSecurityStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SnapshotStatus>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.apiKey) {
-            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
-        }
 
         const response = await this.request({
             path: `/v3.3/status/snapshot/ip/security`,
@@ -143,7 +139,7 @@ export class DatabasesIPSecurityApi extends runtime.BaseAPI implements Databases
     }
 
     /**
-     * IP Security Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP security snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP Security Snapshot Status
      */
     async dbIpSecurityStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SnapshotStatus> {

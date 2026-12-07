@@ -57,7 +57,7 @@ export interface DatabasesIPGeolocationApiInterface {
     dbIpCity(requestParameters: DbIpCityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
-     * IP to City Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP to city snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * @summary IP to City Snapshot Status
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -66,7 +66,7 @@ export interface DatabasesIPGeolocationApiInterface {
     dbIpCityStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SnapshotStatus>>;
 
     /**
-     * IP to City Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP to city snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP to City Snapshot Status
      */
     dbIpCityStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SnapshotStatus>;
@@ -88,7 +88,7 @@ export interface DatabasesIPGeolocationApiInterface {
     dbIpCountry(requestParameters: DbIpCountryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
-     * IP to Country Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP to country snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * @summary IP to Country Snapshot Status
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -97,7 +97,7 @@ export interface DatabasesIPGeolocationApiInterface {
     dbIpCountryStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SnapshotStatus>>;
 
     /**
-     * IP to Country Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP to country snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP to Country Snapshot Status
      */
     dbIpCountryStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SnapshotStatus>;
@@ -154,17 +154,13 @@ export class DatabasesIPGeolocationApi extends runtime.BaseAPI implements Databa
     }
 
     /**
-     * IP to City Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP to city snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP to City Snapshot Status
      */
     async dbIpCityStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SnapshotStatus>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.apiKey) {
-            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
-        }
 
         const response = await this.request({
             path: `/v3.3/status/snapshot/ip/city`,
@@ -178,7 +174,7 @@ export class DatabasesIPGeolocationApi extends runtime.BaseAPI implements Databa
     }
 
     /**
-     * IP to City Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP to city snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP to City Snapshot Status
      */
     async dbIpCityStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SnapshotStatus> {
@@ -231,17 +227,13 @@ export class DatabasesIPGeolocationApi extends runtime.BaseAPI implements Databa
     }
 
     /**
-     * IP to Country Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP to country snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP to Country Snapshot Status
      */
     async dbIpCountryStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SnapshotStatus>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.apiKey) {
-            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
-        }
 
         const response = await this.request({
             path: `/v3.3/status/snapshot/ip/country`,
@@ -255,7 +247,7 @@ export class DatabasesIPGeolocationApi extends runtime.BaseAPI implements Databa
     }
 
     /**
-     * IP to Country Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP to country snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP to Country Snapshot Status
      */
     async dbIpCountryStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SnapshotStatus> {

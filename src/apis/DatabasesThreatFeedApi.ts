@@ -57,7 +57,7 @@ export interface DatabasesThreatFeedApiInterface {
     downloadThreatFeedMalware(requestParameters: DownloadThreatFeedMalwareRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
-     * 
+     * Downloads a fixed sample of the malware threat feed. No API key and no date are needed.
      * @summary Download a sample of the malware threat feed (CSV)
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -66,6 +66,7 @@ export interface DatabasesThreatFeedApiInterface {
     downloadThreatFeedMalwareSampleRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
 
     /**
+     * Downloads a fixed sample of the malware threat feed. No API key and no date are needed.
      * Download a sample of the malware threat feed (CSV)
      */
     downloadThreatFeedMalwareSample(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
@@ -86,7 +87,7 @@ export interface DatabasesThreatFeedApiInterface {
     downloadThreatFeedPhishing(requestParameters: DownloadThreatFeedPhishingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
-     * 
+     * Downloads a fixed sample of the phishing threat feed. No API key and no date are needed.
      * @summary Download a sample of the phishing threat feed (CSV)
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -95,6 +96,7 @@ export interface DatabasesThreatFeedApiInterface {
     downloadThreatFeedPhishingSampleRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
 
     /**
+     * Downloads a fixed sample of the phishing threat feed. No API key and no date are needed.
      * Download a sample of the phishing threat feed (CSV)
      */
     downloadThreatFeedPhishingSample(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
@@ -115,7 +117,7 @@ export interface DatabasesThreatFeedApiInterface {
     downloadThreatFeedSpam(requestParameters: DownloadThreatFeedSpamRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
-     * 
+     * Downloads a fixed sample of the spam threat feed. No API key and no date are needed.
      * @summary Download a sample of the spam threat feed (CSV)
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -124,6 +126,7 @@ export interface DatabasesThreatFeedApiInterface {
     downloadThreatFeedSpamSampleRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
 
     /**
+     * Downloads a fixed sample of the spam threat feed. No API key and no date are needed.
      * Download a sample of the spam threat feed (CSV)
      */
     downloadThreatFeedSpamSample(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
@@ -171,16 +174,13 @@ export class DatabasesThreatFeedApi extends runtime.BaseAPI implements Databases
     }
 
     /**
+     * Downloads a fixed sample of the malware threat feed. No API key and no date are needed.
      * Download a sample of the malware threat feed (CSV)
      */
     async downloadThreatFeedMalwareSampleRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.apiKey) {
-            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
-        }
 
         const response = await this.request({
             path: `/v3.4/download/threat-feed/malware/sample`,
@@ -194,6 +194,7 @@ export class DatabasesThreatFeedApi extends runtime.BaseAPI implements Databases
     }
 
     /**
+     * Downloads a fixed sample of the malware threat feed. No API key and no date are needed.
      * Download a sample of the malware threat feed (CSV)
      */
     async downloadThreatFeedMalwareSample(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
@@ -237,16 +238,13 @@ export class DatabasesThreatFeedApi extends runtime.BaseAPI implements Databases
     }
 
     /**
+     * Downloads a fixed sample of the phishing threat feed. No API key and no date are needed.
      * Download a sample of the phishing threat feed (CSV)
      */
     async downloadThreatFeedPhishingSampleRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.apiKey) {
-            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
-        }
 
         const response = await this.request({
             path: `/v3.4/download/threat-feed/phishing/sample`,
@@ -260,6 +258,7 @@ export class DatabasesThreatFeedApi extends runtime.BaseAPI implements Databases
     }
 
     /**
+     * Downloads a fixed sample of the phishing threat feed. No API key and no date are needed.
      * Download a sample of the phishing threat feed (CSV)
      */
     async downloadThreatFeedPhishingSample(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
@@ -303,16 +302,13 @@ export class DatabasesThreatFeedApi extends runtime.BaseAPI implements Databases
     }
 
     /**
+     * Downloads a fixed sample of the spam threat feed. No API key and no date are needed.
      * Download a sample of the spam threat feed (CSV)
      */
     async downloadThreatFeedSpamSampleRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.apiKey) {
-            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
-        }
 
         const response = await this.request({
             path: `/v3.4/download/threat-feed/spam/sample`,
@@ -326,6 +322,7 @@ export class DatabasesThreatFeedApi extends runtime.BaseAPI implements Databases
     }
 
     /**
+     * Downloads a fixed sample of the spam threat feed. No API key and no date are needed.
      * Download a sample of the spam threat feed (CSV)
      */
     async downloadThreatFeedSpamSample(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {

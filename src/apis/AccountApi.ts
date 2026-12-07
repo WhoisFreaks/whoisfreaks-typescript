@@ -66,7 +66,7 @@ export interface AccountApiInterface {
     databaseFileStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DatabaseFileStatus>;
 
     /**
-     * Rotate API Key. Returns the file/snapshot described by this operation.
+     * Replaces your API key with a new one. The old key keeps working for 7 more days, and the key cannot be rotated again until then.
      * @summary Rotate API Key
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -75,7 +75,7 @@ export interface AccountApiInterface {
     rotateApiKeyRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<string>>;
 
     /**
-     * Rotate API Key. Returns the file/snapshot described by this operation.
+     * Replaces your API key with a new one. The old key keeps working for 7 more days, and the key cannot be rotated again until then.
      * Rotate API Key
      */
     rotateApiKey(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<string>;
@@ -149,7 +149,7 @@ export class AccountApi extends runtime.BaseAPI implements AccountApiInterface {
     }
 
     /**
-     * Rotate API Key. Returns the file/snapshot described by this operation.
+     * Replaces your API key with a new one. The old key keeps working for 7 more days, and the key cannot be rotated again until then.
      * Rotate API Key
      */
     async rotateApiKeyRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<string>> {
@@ -176,7 +176,7 @@ export class AccountApi extends runtime.BaseAPI implements AccountApiInterface {
     }
 
     /**
-     * Rotate API Key. Returns the file/snapshot described by this operation.
+     * Replaces your API key with a new one. The old key keeps working for 7 more days, and the key cannot be rotated again until then.
      * Rotate API Key
      */
     async rotateApiKey(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<string> {

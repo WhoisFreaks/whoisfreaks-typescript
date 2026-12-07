@@ -53,7 +53,7 @@ export interface DatabasesIPWHOISApiInterface {
     dbIpWhois(requestParameters: DbIpWhoisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
-     * IP WHOIS Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP WHOIS snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * @summary IP WHOIS Snapshot Status
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -62,7 +62,7 @@ export interface DatabasesIPWHOISApiInterface {
     dbIpWhoisStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SnapshotStatus>>;
 
     /**
-     * IP WHOIS Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP WHOIS snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP WHOIS Snapshot Status
      */
     dbIpWhoisStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SnapshotStatus>;
@@ -119,17 +119,13 @@ export class DatabasesIPWHOISApi extends runtime.BaseAPI implements DatabasesIPW
     }
 
     /**
-     * IP WHOIS Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP WHOIS snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP WHOIS Snapshot Status
      */
     async dbIpWhoisStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SnapshotStatus>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.apiKey) {
-            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
-        }
 
         const response = await this.request({
             path: `/v3.3/status/snapshot/ip/whois`,
@@ -143,7 +139,7 @@ export class DatabasesIPWHOISApi extends runtime.BaseAPI implements DatabasesIPW
     }
 
     /**
-     * IP WHOIS Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest IP WHOIS snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * IP WHOIS Snapshot Status
      */
     async dbIpWhoisStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SnapshotStatus> {

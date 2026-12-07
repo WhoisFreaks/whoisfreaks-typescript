@@ -53,7 +53,7 @@ export interface DatabasesASNWHOISApiInterface {
     dbAsnWhois(requestParameters: DbAsnWhoisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
-     * ASN WHOIS Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest ASN WHOIS snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * @summary ASN WHOIS Snapshot Status
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -62,7 +62,7 @@ export interface DatabasesASNWHOISApiInterface {
     dbAsnWhoisStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SnapshotStatus>>;
 
     /**
-     * ASN WHOIS Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest ASN WHOIS snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * ASN WHOIS Snapshot Status
      */
     dbAsnWhoisStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SnapshotStatus>;
@@ -119,17 +119,13 @@ export class DatabasesASNWHOISApi extends runtime.BaseAPI implements DatabasesAS
     }
 
     /**
-     * ASN WHOIS Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest ASN WHOIS snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * ASN WHOIS Snapshot Status
      */
     async dbAsnWhoisStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SnapshotStatus>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.apiKey) {
-            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
-        }
 
         const response = await this.request({
             path: `/v3.3/status/snapshot/asn/whois`,
@@ -143,7 +139,7 @@ export class DatabasesASNWHOISApi extends runtime.BaseAPI implements DatabasesAS
     }
 
     /**
-     * ASN WHOIS Snapshot Status. Returns the file/snapshot described by this operation.
+     * Latest ASN WHOIS snapshot: its file name, the date it was created and the date it will be deleted. No API key required.
      * ASN WHOIS Snapshot Status
      */
     async dbAsnWhoisStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SnapshotStatus> {
