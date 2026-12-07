@@ -18,7 +18,9 @@ import type {
   BulkWhoisRequest,
   BulkWhoisResponse,
   ErrorResponse,
+  ReverseWhoisCountResponse,
   ReverseWhoisResponse,
+  ReverseWhoisV3Response,
   WhoisHistoricalResponse,
   WhoisResponse,
 } from '../models/index';
@@ -29,8 +31,12 @@ import {
     BulkWhoisResponseToJSON,
     ErrorResponseFromJSON,
     ErrorResponseToJSON,
+    ReverseWhoisCountResponseFromJSON,
+    ReverseWhoisCountResponseToJSON,
     ReverseWhoisResponseFromJSON,
     ReverseWhoisResponseToJSON,
+    ReverseWhoisV3ResponseFromJSON,
+    ReverseWhoisV3ResponseToJSON,
     WhoisHistoricalResponseFromJSON,
     WhoisHistoricalResponseToJSON,
     WhoisResponseFromJSON,
@@ -61,6 +67,24 @@ export interface WhoisReverseRequest {
     company?: string;
     mode?: WhoisReverseModeEnum;
     exact?: boolean;
+}
+
+export interface WhoisReverseCountRequest {
+    keyword?: string;
+    email?: string;
+    owner?: string;
+    company?: string;
+    mode?: WhoisReverseCountModeEnum;
+    exact?: boolean;
+    includes?: string;
+    format?: WhoisReverseCountFormatEnum;
+}
+
+export interface WhoisReverseV3Request {
+    email: string;
+    includes?: string;
+    pageToken?: string;
+    format?: WhoisReverseV3FormatEnum;
 }
 
 /**
@@ -143,6 +167,48 @@ export interface WHOISApiInterface {
      * Reverse WHOIS lookup by keyword, email, owner or company
      */
     whoisReverse(requestParameters: WhoisReverseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseWhoisResponse>;
+
+    /**
+     * Count the domains a reverse WHOIS search by keyword, email, owner or company would return, without fetching them. Pass exactly one of keyword, email, owner or company. Above 500,000 matches the count is an estimate. 5 credits per call.
+     * @summary Count reverse WHOIS matches
+     * @param {string} [keyword] Domain keyword to search for. Matches every domain that contains it unless exact is true.
+     * @param {string} [email] Email address in the WHOIS record, matched exactly or with * as a wildcard.
+     * @param {string} [owner] Owner (registrant) name in the WHOIS record. Matched as a phrase unless exact is true.
+     * @param {string} [company] Company name in the WHOIS record. Matched as a phrase unless exact is true.
+     * @param {'default' | 'mini'} [mode] Count with the same matching as the default or mini reverse WHOIS mode. In mini mode an email search looks in the registrant contact only.
+     * @param {boolean} [exact] Set true to match keyword, owner or company exactly. Defaults to false.
+     * @param {string} [includes] Contact types an email search looks in: a comma-separated list of registrant, technical, admin and billing, or all. Defaults to registrant. Not available with mode&#x3D;mini.
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof WHOISApiInterface
+     */
+    whoisReverseCountRaw(requestParameters: WhoisReverseCountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseWhoisCountResponse>>;
+
+    /**
+     * Count the domains a reverse WHOIS search by keyword, email, owner or company would return, without fetching them. Pass exactly one of keyword, email, owner or company. Above 500,000 matches the count is an estimate. 5 credits per call.
+     * Count reverse WHOIS matches
+     */
+    whoisReverseCount(requestParameters: WhoisReverseCountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseWhoisCountResponse>;
+
+    /**
+     * Find every domain whose WHOIS contacts carry an email address, from the search index. Results come 50 domains per page; pass nextPageToken from one response as pageToken to get the next page. totalRecords is approximate. 5 credits per page.
+     * @summary Reverse WHOIS lookup by email (v3.0)
+     * @param {string} email Email address to search for, matched exactly or with * as a wildcard.
+     * @param {string} [includes] Contact types an email search looks in: a comma-separated list of registrant, technical, admin and billing, or all. Defaults to registrant.
+     * @param {string} [pageToken] nextPageToken from the previous response. Leave out for the first page.
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof WHOISApiInterface
+     */
+    whoisReverseV3Raw(requestParameters: WhoisReverseV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseWhoisV3Response>>;
+
+    /**
+     * Find every domain whose WHOIS contacts carry an email address, from the search index. Results come 50 domains per page; pass nextPageToken from one response as pageToken to get the next page. totalRecords is approximate. 5 credits per page.
+     * Reverse WHOIS lookup by email (v3.0)
+     */
+    whoisReverseV3(requestParameters: WhoisReverseV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseWhoisV3Response>;
 
 }
 
@@ -355,6 +421,125 @@ export class WHOISApi extends runtime.BaseAPI implements WHOISApiInterface {
         return await response.value();
     }
 
+    /**
+     * Count the domains a reverse WHOIS search by keyword, email, owner or company would return, without fetching them. Pass exactly one of keyword, email, owner or company. Above 500,000 matches the count is an estimate. 5 credits per call.
+     * Count reverse WHOIS matches
+     */
+    async whoisReverseCountRaw(requestParameters: WhoisReverseCountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseWhoisCountResponse>> {
+        const queryParameters: any = {};
+
+        if (requestParameters['keyword'] != null) {
+            queryParameters['keyword'] = requestParameters['keyword'];
+        }
+
+        if (requestParameters['email'] != null) {
+            queryParameters['email'] = requestParameters['email'];
+        }
+
+        if (requestParameters['owner'] != null) {
+            queryParameters['owner'] = requestParameters['owner'];
+        }
+
+        if (requestParameters['company'] != null) {
+            queryParameters['company'] = requestParameters['company'];
+        }
+
+        if (requestParameters['mode'] != null) {
+            queryParameters['mode'] = requestParameters['mode'];
+        }
+
+        if (requestParameters['exact'] != null) {
+            queryParameters['exact'] = requestParameters['exact'];
+        }
+
+        if (requestParameters['includes'] != null) {
+            queryParameters['includes'] = requestParameters['includes'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v2.0/whois/reverse/count`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ReverseWhoisCountResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Count the domains a reverse WHOIS search by keyword, email, owner or company would return, without fetching them. Pass exactly one of keyword, email, owner or company. Above 500,000 matches the count is an estimate. 5 credits per call.
+     * Count reverse WHOIS matches
+     */
+    async whoisReverseCount(requestParameters: WhoisReverseCountRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseWhoisCountResponse> {
+        const response = await this.whoisReverseCountRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Find every domain whose WHOIS contacts carry an email address, from the search index. Results come 50 domains per page; pass nextPageToken from one response as pageToken to get the next page. totalRecords is approximate. 5 credits per page.
+     * Reverse WHOIS lookup by email (v3.0)
+     */
+    async whoisReverseV3Raw(requestParameters: WhoisReverseV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseWhoisV3Response>> {
+        if (requestParameters['email'] == null) {
+            throw new runtime.RequiredError(
+                'email',
+                'Required parameter "email" was null or undefined when calling whoisReverseV3().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['email'] != null) {
+            queryParameters['email'] = requestParameters['email'];
+        }
+
+        if (requestParameters['includes'] != null) {
+            queryParameters['includes'] = requestParameters['includes'];
+        }
+
+        if (requestParameters['pageToken'] != null) {
+            queryParameters['pageToken'] = requestParameters['pageToken'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v3.0/whois/reverse`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ReverseWhoisV3ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Find every domain whose WHOIS contacts carry an email address, from the search index. Results come 50 domains per page; pass nextPageToken from one response as pageToken to get the next page. totalRecords is approximate. 5 credits per page.
+     * Reverse WHOIS lookup by email (v3.0)
+     */
+    async whoisReverseV3(requestParameters: WhoisReverseV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseWhoisV3Response> {
+        const response = await this.whoisReverseV3Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
 }
 
 /**
@@ -397,3 +582,27 @@ export const WhoisReverseModeEnum = {
     Mini: 'mini'
 } as const;
 export type WhoisReverseModeEnum = typeof WhoisReverseModeEnum[keyof typeof WhoisReverseModeEnum];
+/**
+ * @export
+ */
+export const WhoisReverseCountModeEnum = {
+    Default: 'default',
+    Mini: 'mini'
+} as const;
+export type WhoisReverseCountModeEnum = typeof WhoisReverseCountModeEnum[keyof typeof WhoisReverseCountModeEnum];
+/**
+ * @export
+ */
+export const WhoisReverseCountFormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type WhoisReverseCountFormatEnum = typeof WhoisReverseCountFormatEnum[keyof typeof WhoisReverseCountFormatEnum];
+/**
+ * @export
+ */
+export const WhoisReverseV3FormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type WhoisReverseV3FormatEnum = typeof WhoisReverseV3FormatEnum[keyof typeof WhoisReverseV3FormatEnum];

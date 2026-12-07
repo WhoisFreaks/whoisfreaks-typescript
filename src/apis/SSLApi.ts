@@ -17,12 +17,15 @@ import * as runtime from '../runtime';
 import type {
   ErrorResponse,
   SslResponse,
+  SslResponseV2,
 } from '../models/index';
 import {
     ErrorResponseFromJSON,
     ErrorResponseToJSON,
     SslResponseFromJSON,
     SslResponseToJSON,
+    SslResponseV2FromJSON,
+    SslResponseV2ToJSON,
 } from '../models/index';
 
 export interface SslLookupRequest {
@@ -30,6 +33,13 @@ export interface SslLookupRequest {
     chain?: boolean;
     sslRaw?: boolean;
     format?: SslLookupFormatEnum;
+}
+
+export interface SslLookupV2Request {
+    domainName: string;
+    chain?: boolean;
+    sslRaw?: boolean;
+    format?: SslLookupV2FormatEnum;
 }
 
 /**
@@ -57,6 +67,25 @@ export interface SSLApiInterface {
      * SSL Certificate Lookup
      */
     sslLookup(requestParameters: SslLookupRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SslResponse>;
+
+    /**
+     * Real-time SSL certificates for a domain, fetched both with SNI and without SNI from the domain\'s IP address. 1 credit per certificate returned, or 0.5 per certificate with chain=true.
+     * @summary SSL certificate lookup (v2.0)
+     * @param {string} domainName Domain to fetch the certificates for
+     * @param {boolean} [chain] Set true to include the full certificate chain, up to the root.
+     * @param {boolean} [sslRaw] Set true to include the raw PEM text of the certificates.
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SSLApiInterface
+     */
+    sslLookupV2Raw(requestParameters: SslLookupV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SslResponseV2>>;
+
+    /**
+     * Real-time SSL certificates for a domain, fetched both with SNI and without SNI from the domain\'s IP address. 1 credit per certificate returned, or 0.5 per certificate with chain=true.
+     * SSL certificate lookup (v2.0)
+     */
+    sslLookupV2(requestParameters: SslLookupV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SslResponseV2>;
 
 }
 
@@ -120,6 +149,61 @@ export class SSLApi extends runtime.BaseAPI implements SSLApiInterface {
         return await response.value();
     }
 
+    /**
+     * Real-time SSL certificates for a domain, fetched both with SNI and without SNI from the domain\'s IP address. 1 credit per certificate returned, or 0.5 per certificate with chain=true.
+     * SSL certificate lookup (v2.0)
+     */
+    async sslLookupV2Raw(requestParameters: SslLookupV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SslResponseV2>> {
+        if (requestParameters['domainName'] == null) {
+            throw new runtime.RequiredError(
+                'domainName',
+                'Required parameter "domainName" was null or undefined when calling sslLookupV2().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['domainName'] != null) {
+            queryParameters['domainName'] = requestParameters['domainName'];
+        }
+
+        if (requestParameters['chain'] != null) {
+            queryParameters['chain'] = requestParameters['chain'];
+        }
+
+        if (requestParameters['sslRaw'] != null) {
+            queryParameters['sslRaw'] = requestParameters['sslRaw'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v2.0/ssl/live`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SslResponseV2FromJSON(jsonValue));
+    }
+
+    /**
+     * Real-time SSL certificates for a domain, fetched both with SNI and without SNI from the domain\'s IP address. 1 credit per certificate returned, or 0.5 per certificate with chain=true.
+     * SSL certificate lookup (v2.0)
+     */
+    async sslLookupV2(requestParameters: SslLookupV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SslResponseV2> {
+        const response = await this.sslLookupV2Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
 }
 
 /**
@@ -130,3 +214,11 @@ export const SslLookupFormatEnum = {
     Xml: 'xml'
 } as const;
 export type SslLookupFormatEnum = typeof SslLookupFormatEnum[keyof typeof SslLookupFormatEnum];
+/**
+ * @export
+ */
+export const SslLookupV2FormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type SslLookupV2FormatEnum = typeof SslLookupV2FormatEnum[keyof typeof SslLookupV2FormatEnum];
