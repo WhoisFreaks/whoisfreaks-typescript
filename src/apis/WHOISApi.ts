@@ -53,9 +53,14 @@ export interface WhoisLiveRequest {
 }
 
 export interface WhoisReverseRequest {
-    keyword: string;
+    keyword?: string;
     page?: number;
     format?: WhoisReverseFormatEnum;
+    email?: string;
+    owner?: string;
+    company?: string;
+    mode?: WhoisReverseModeEnum;
+    exact?: boolean;
 }
 
 /**
@@ -117,11 +122,16 @@ export interface WHOISApiInterface {
     whoisLive(requestParameters: WhoisLiveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WhoisResponse>;
 
     /**
-     * 
-     * @summary Reverse WHOIS lookup by keyword
-     * @param {string} keyword Keyword to search across WHOIS records
+     * Find every domain whose WHOIS record carries a keyword, email, owner name or company. Pass exactly one of keyword, email, owner or company. Results are paginated 100 domains per page.
+     * @summary Reverse WHOIS lookup by keyword, email, owner or company
+     * @param {string} [keyword] Domain keyword to search for. Matches every domain that contains it unless exact is true.
      * @param {number} [page] Page number
      * @param {'json' | 'xml'} [format] 
+     * @param {string} [email] Email address in the WHOIS record, matched exactly or as a regex.
+     * @param {string} [owner] Owner (registrant) name in the WHOIS record. Matched as a phrase unless exact is true.
+     * @param {string} [company] Company name in the WHOIS record. Matched as a phrase unless exact is true.
+     * @param {'default' | 'mini'} [mode] default returns each full WHOIS record. mini returns only num, domain_name, create_date, update_date, expiry_date and the registrant\&#39;s name, email and company_name.
+     * @param {boolean} [exact] Set true to match keyword, owner or company exactly. Defaults to false.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof WHOISApiInterface
@@ -129,7 +139,8 @@ export interface WHOISApiInterface {
     whoisReverseRaw(requestParameters: WhoisReverseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseWhoisResponse>>;
 
     /**
-     * Reverse WHOIS lookup by keyword
+     * Find every domain whose WHOIS record carries a keyword, email, owner name or company. Pass exactly one of keyword, email, owner or company. Results are paginated 100 domains per page.
+     * Reverse WHOIS lookup by keyword, email, owner or company
      */
     whoisReverse(requestParameters: WhoisReverseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseWhoisResponse>;
 
@@ -281,16 +292,10 @@ export class WHOISApi extends runtime.BaseAPI implements WHOISApiInterface {
     }
 
     /**
-     * Reverse WHOIS lookup by keyword
+     * Find every domain whose WHOIS record carries a keyword, email, owner name or company. Pass exactly one of keyword, email, owner or company. Results are paginated 100 domains per page.
+     * Reverse WHOIS lookup by keyword, email, owner or company
      */
     async whoisReverseRaw(requestParameters: WhoisReverseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseWhoisResponse>> {
-        if (requestParameters['keyword'] == null) {
-            throw new runtime.RequiredError(
-                'keyword',
-                'Required parameter "keyword" was null or undefined when calling whoisReverse().'
-            );
-        }
-
         const queryParameters: any = {};
 
         if (requestParameters['keyword'] != null) {
@@ -303,6 +308,26 @@ export class WHOISApi extends runtime.BaseAPI implements WHOISApiInterface {
 
         if (requestParameters['format'] != null) {
             queryParameters['format'] = requestParameters['format'];
+        }
+
+        if (requestParameters['email'] != null) {
+            queryParameters['email'] = requestParameters['email'];
+        }
+
+        if (requestParameters['owner'] != null) {
+            queryParameters['owner'] = requestParameters['owner'];
+        }
+
+        if (requestParameters['company'] != null) {
+            queryParameters['company'] = requestParameters['company'];
+        }
+
+        if (requestParameters['mode'] != null) {
+            queryParameters['mode'] = requestParameters['mode'];
+        }
+
+        if (requestParameters['exact'] != null) {
+            queryParameters['exact'] = requestParameters['exact'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -322,9 +347,10 @@ export class WHOISApi extends runtime.BaseAPI implements WHOISApiInterface {
     }
 
     /**
-     * Reverse WHOIS lookup by keyword
+     * Find every domain whose WHOIS record carries a keyword, email, owner name or company. Pass exactly one of keyword, email, owner or company. Results are paginated 100 domains per page.
+     * Reverse WHOIS lookup by keyword, email, owner or company
      */
-    async whoisReverse(requestParameters: WhoisReverseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseWhoisResponse> {
+    async whoisReverse(requestParameters: WhoisReverseRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseWhoisResponse> {
         const response = await this.whoisReverseRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -363,3 +389,11 @@ export const WhoisReverseFormatEnum = {
     Xml: 'xml'
 } as const;
 export type WhoisReverseFormatEnum = typeof WhoisReverseFormatEnum[keyof typeof WhoisReverseFormatEnum];
+/**
+ * @export
+ */
+export const WhoisReverseModeEnum = {
+    Default: 'default',
+    Mini: 'mini'
+} as const;
+export type WhoisReverseModeEnum = typeof WhoisReverseModeEnum[keyof typeof WhoisReverseModeEnum];

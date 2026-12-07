@@ -16,12 +16,15 @@
 import * as runtime from '../runtime';
 import type {
   BulkGeolocationRequest,
+  BulkIpReputationV2Request,
   ErrorResponse,
   IpReputationResponse,
 } from '../models/index';
 import {
     BulkGeolocationRequestFromJSON,
     BulkGeolocationRequestToJSON,
+    BulkIpReputationV2RequestFromJSON,
+    BulkIpReputationV2RequestToJSON,
     ErrorResponseFromJSON,
     ErrorResponseToJSON,
     IpReputationResponseFromJSON,
@@ -32,7 +35,15 @@ export interface BulkIpReputationRequest {
     bulkGeolocationRequest: BulkGeolocationRequest;
 }
 
+export interface BulkIpReputationV2OperationRequest {
+    bulkIpReputationV2Request: BulkIpReputationV2Request;
+}
+
 export interface IpReputationRequest {
+    ip: string;
+}
+
+export interface IpReputationV2Request {
     ip: string;
 }
 
@@ -60,6 +71,22 @@ export interface IPReputationApiInterface {
     bulkIpReputation(requestParameters: BulkIpReputationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<IpReputationResponse>>;
 
     /**
+     * Up to 100 IPs, returning the same entry as GET /v2.0/security for each one. An invalid IP returns an error object for that entry only; the rest are still returned. 1 credit per IP.
+     * @summary Bulk IP Reputation (v2.0)
+     * @param {BulkIpReputationV2Request} bulkIpReputationV2Request 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IPReputationApiInterface
+     */
+    bulkIpReputationV2Raw(requestParameters: BulkIpReputationV2OperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<IpReputationResponse>>>;
+
+    /**
+     * Up to 100 IPs, returning the same entry as GET /v2.0/security for each one. An invalid IP returns an error object for that entry only; the rest are still returned. 1 credit per IP.
+     * Bulk IP Reputation (v2.0)
+     */
+    bulkIpReputationV2(requestParameters: BulkIpReputationV2OperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<IpReputationResponse>>;
+
+    /**
      * Threat intel for IP: VPN, proxy, Tor, bots. 1 credit.
      * @summary IP Reputation Lookup
      * @param {string} ip 
@@ -74,6 +101,22 @@ export interface IPReputationApiInterface {
      * IP Reputation Lookup
      */
     ipReputation(requestParameters: IpReputationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IpReputationResponse>;
+
+    /**
+     * Same lookup as /v1.0/security on a restructured response. The ASN block moves to the top level as asn, network gains the announced route prefix with the anycast and CDN flags, and the security block uses the newer field names with the added VPN, relay, residential proxy, bot and corporate gateway signals. Note that asn_name, allocation_status, num_of_ipv4_routes, num_of_ipv6_routes and network.company are only in v1.0. 1 credit.
+     * @summary IP Reputation Lookup (v2.0)
+     * @param {string} ip IP address to look up.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IPReputationApiInterface
+     */
+    ipReputationV2Raw(requestParameters: IpReputationV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IpReputationResponse>>;
+
+    /**
+     * Same lookup as /v1.0/security on a restructured response. The ASN block moves to the top level as asn, network gains the announced route prefix with the anycast and CDN flags, and the security block uses the newer field names with the added VPN, relay, residential proxy, bot and corporate gateway signals. Note that asn_name, allocation_status, num_of_ipv4_routes, num_of_ipv6_routes and network.company are only in v1.0. 1 credit.
+     * IP Reputation Lookup (v2.0)
+     */
+    ipReputationV2(requestParameters: IpReputationV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IpReputationResponse>;
 
 }
 
@@ -125,6 +168,48 @@ export class IPReputationApi extends runtime.BaseAPI implements IPReputationApiI
     }
 
     /**
+     * Up to 100 IPs, returning the same entry as GET /v2.0/security for each one. An invalid IP returns an error object for that entry only; the rest are still returned. 1 credit per IP.
+     * Bulk IP Reputation (v2.0)
+     */
+    async bulkIpReputationV2Raw(requestParameters: BulkIpReputationV2OperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<IpReputationResponse>>> {
+        if (requestParameters['bulkIpReputationV2Request'] == null) {
+            throw new runtime.RequiredError(
+                'bulkIpReputationV2Request',
+                'Required parameter "bulkIpReputationV2Request" was null or undefined when calling bulkIpReputationV2().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v2.0/security`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: BulkIpReputationV2RequestToJSON(requestParameters['bulkIpReputationV2Request']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(IpReputationResponseFromJSON));
+    }
+
+    /**
+     * Up to 100 IPs, returning the same entry as GET /v2.0/security for each one. An invalid IP returns an error object for that entry only; the rest are still returned. 1 credit per IP.
+     * Bulk IP Reputation (v2.0)
+     */
+    async bulkIpReputationV2(requestParameters: BulkIpReputationV2OperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<IpReputationResponse>> {
+        const response = await this.bulkIpReputationV2Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Threat intel for IP: VPN, proxy, Tor, bots. 1 credit.
      * IP Reputation Lookup
      */
@@ -164,6 +249,49 @@ export class IPReputationApi extends runtime.BaseAPI implements IPReputationApiI
      */
     async ipReputation(requestParameters: IpReputationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IpReputationResponse> {
         const response = await this.ipReputationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Same lookup as /v1.0/security on a restructured response. The ASN block moves to the top level as asn, network gains the announced route prefix with the anycast and CDN flags, and the security block uses the newer field names with the added VPN, relay, residential proxy, bot and corporate gateway signals. Note that asn_name, allocation_status, num_of_ipv4_routes, num_of_ipv6_routes and network.company are only in v1.0. 1 credit.
+     * IP Reputation Lookup (v2.0)
+     */
+    async ipReputationV2Raw(requestParameters: IpReputationV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IpReputationResponse>> {
+        if (requestParameters['ip'] == null) {
+            throw new runtime.RequiredError(
+                'ip',
+                'Required parameter "ip" was null or undefined when calling ipReputationV2().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['ip'] != null) {
+            queryParameters['ip'] = requestParameters['ip'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v2.0/security`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IpReputationResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Same lookup as /v1.0/security on a restructured response. The ASN block moves to the top level as asn, network gains the announced route prefix with the anycast and CDN flags, and the security block uses the newer field names with the added VPN, relay, residential proxy, bot and corporate gateway signals. Note that asn_name, allocation_status, num_of_ipv4_routes, num_of_ipv6_routes and network.company are only in v1.0. 1 credit.
+     * IP Reputation Lookup (v2.0)
+     */
+    async ipReputationV2(requestParameters: IpReputationV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IpReputationResponse> {
+        const response = await this.ipReputationV2Raw(requestParameters, initOverrides);
         return await response.value();
     }
 

@@ -14,6 +14,7 @@ src/apis/DatabasesIPGeolocationApi.ts
 src/apis/DatabasesIPSecurityApi.ts
 src/apis/DatabasesIPWHOISApi.ts
 src/apis/DatabasesNewlyRegisteredApi.ts
+src/apis/DatabasesStreamingApi.ts
 src/apis/DatabasesSubdomainsApi.ts
 src/apis/DatabasesThreatFeedApi.ts
 src/apis/DatabasesWHOISApi.ts
@@ -39,6 +40,7 @@ src/models/BulkDnsResponse.ts
 src/models/BulkDomainAvailabilityRequest.ts
 src/models/BulkDomainAvailabilityResponse.ts
 src/models/BulkGeolocationRequest.ts
+src/models/BulkIpReputationV2Request.ts
 src/models/BulkWhoisItem.ts
 src/models/BulkWhoisRequest.ts
 src/models/BulkWhoisResponse.ts
@@ -52,6 +54,7 @@ src/models/DateRangeStatus.ts
 src/models/DgaFeatures.ts
 src/models/DgaScore.ts
 src/models/DnsBulkRequest.ts
+src/models/DnsEntryV22.ts
 src/models/DnsRecord.ts
 src/models/DnsResponse.ts
 src/models/DomainAvailabilityItem.ts
@@ -66,6 +69,7 @@ src/models/GeoCompany.ts
 src/models/GeoNetwork.ts
 src/models/GeolocationResponse.ts
 src/models/HistoricalDnsResponse.ts
+src/models/HistoricalDnsResponseV22.ts
 src/models/InetNum.ts
 src/models/IpLocation.ts
 src/models/IpReputationResponse.ts
@@ -86,6 +90,8 @@ src/models/ReputationSignal.ts
 src/models/ReputationSignals.ts
 src/models/ResellerContact.ts
 src/models/ReverseDnsResponse.ts
+src/models/ReverseDnsResponseV22.ts
+src/models/ReverseDnsResponseV23.ts
 src/models/ReverseWhoisResponse.ts
 src/models/RiskCategory.ts
 src/models/Route.ts
@@ -111,6 +117,8 @@ src/models/SubdomainsResponse.ts
 src/models/ThreatFeedStatus.ts
 src/models/ThreatSource.ts
 src/models/TrustSignals.ts
+src/models/TyposquatSubdomain.ts
+src/models/TyposquatSubdomainsResponse.ts
 src/models/TyposquattingDomain.ts
 src/models/TyposquattingResponse.ts
 src/models/UpdateFrequencies.ts

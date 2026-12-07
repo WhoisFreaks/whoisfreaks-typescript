@@ -11,6 +11,7 @@ export * from './DatabasesIPGeolocationApi';
 export * from './DatabasesIPSecurityApi';
 export * from './DatabasesIPWHOISApi';
 export * from './DatabasesNewlyRegisteredApi';
+export * from './DatabasesStreamingApi';
 export * from './DatabasesSubdomainsApi';
 export * from './DatabasesThreatFeedApi';
 export * from './DatabasesWHOISApi';

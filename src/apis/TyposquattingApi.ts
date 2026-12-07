@@ -16,14 +16,24 @@
 import * as runtime from '../runtime';
 import type {
   ErrorResponse,
+  TyposquatSubdomainsResponse,
   TyposquattingResponse,
 } from '../models/index';
 import {
     ErrorResponseFromJSON,
     ErrorResponseToJSON,
+    TyposquatSubdomainsResponseFromJSON,
+    TyposquatSubdomainsResponseToJSON,
     TyposquattingResponseFromJSON,
     TyposquattingResponseToJSON,
 } from '../models/index';
+
+export interface SubdomainTyposquattingRequest {
+    keyword?: string;
+    pattern?: string;
+    pageToken?: string;
+    fetchSize?: number;
+}
 
 export interface TyposquattingRequest {
     keyword?: string;
@@ -38,6 +48,25 @@ export interface TyposquattingRequest {
  * @interface TyposquattingApiInterface
  */
 export interface TyposquattingApiInterface {
+    /**
+     * Find subdomains that carry a typo variant of a brand as one of their labels, such as login.paypa1.example.com. Phishing pages often hide the brand in the subdomain of an unrelated domain, so these hosts never show up in a domain typosquatting search. Pass either keyword or pattern, not both. 5 credits per page.
+     * @summary Subdomain Typosquatting Lookup
+     * @param {string} [keyword] Brand or label to find typo variants for. 3 to 63 characters, letters, digits and hyphens, a single label with no dots, and it cannot start or end with a hyphen.
+     * @param {string} [pattern] Wildcard search string, where \&#39;*\&#39; matches any characters and \&#39;?\&#39; matches one. At most 2 wildcards, at least 5 characters besides the wildcards, and no more than 63 characters in total.
+     * @param {string} [pageToken] Token from nextPageToken in the previous response, needed from page 2 onward. Send it with the original keyword or pattern.
+     * @param {number} [fetchSize] Subdomains per page. 100 when the parameter is left out, and values above 10000 are capped at 10000.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof TyposquattingApiInterface
+     */
+    subdomainTyposquattingRaw(requestParameters: SubdomainTyposquattingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<TyposquatSubdomainsResponse>>;
+
+    /**
+     * Find subdomains that carry a typo variant of a brand as one of their labels, such as login.paypa1.example.com. Phishing pages often hide the brand in the subdomain of an unrelated domain, so these hosts never show up in a domain typosquatting search. Pass either keyword or pattern, not both. 5 credits per page.
+     * Subdomain Typosquatting Lookup
+     */
+    subdomainTyposquatting(requestParameters: SubdomainTyposquattingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TyposquatSubdomainsResponse>;
+
     /**
      * Find typo variants of a brand. 5 credits per page.
      * @summary Typosquatting Lookup
@@ -62,6 +91,54 @@ export interface TyposquattingApiInterface {
  * 
  */
 export class TyposquattingApi extends runtime.BaseAPI implements TyposquattingApiInterface {
+
+    /**
+     * Find subdomains that carry a typo variant of a brand as one of their labels, such as login.paypa1.example.com. Phishing pages often hide the brand in the subdomain of an unrelated domain, so these hosts never show up in a domain typosquatting search. Pass either keyword or pattern, not both. 5 credits per page.
+     * Subdomain Typosquatting Lookup
+     */
+    async subdomainTyposquattingRaw(requestParameters: SubdomainTyposquattingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<TyposquatSubdomainsResponse>> {
+        const queryParameters: any = {};
+
+        if (requestParameters['keyword'] != null) {
+            queryParameters['keyword'] = requestParameters['keyword'];
+        }
+
+        if (requestParameters['pattern'] != null) {
+            queryParameters['pattern'] = requestParameters['pattern'];
+        }
+
+        if (requestParameters['pageToken'] != null) {
+            queryParameters['pageToken'] = requestParameters['pageToken'];
+        }
+
+        if (requestParameters['fetchSize'] != null) {
+            queryParameters['fetch_size'] = requestParameters['fetchSize'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v3.0/subdomains/typos`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => TyposquatSubdomainsResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Find subdomains that carry a typo variant of a brand as one of their labels, such as login.paypa1.example.com. Phishing pages often hide the brand in the subdomain of an unrelated domain, so these hosts never show up in a domain typosquatting search. Pass either keyword or pattern, not both. 5 credits per page.
+     * Subdomain Typosquatting Lookup
+     */
+    async subdomainTyposquatting(requestParameters: SubdomainTyposquattingRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TyposquatSubdomainsResponse> {
+        const response = await this.subdomainTyposquattingRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Find typo variants of a brand. 5 credits per page.

@@ -20,7 +20,10 @@ import type {
   DnsResponse,
   ErrorResponse,
   HistoricalDnsResponse,
+  HistoricalDnsResponseV22,
   ReverseDnsResponse,
+  ReverseDnsResponseV22,
+  ReverseDnsResponseV23,
 } from '../models/index';
 import {
     BulkDnsResponseFromJSON,
@@ -33,8 +36,14 @@ import {
     ErrorResponseToJSON,
     HistoricalDnsResponseFromJSON,
     HistoricalDnsResponseToJSON,
+    HistoricalDnsResponseV22FromJSON,
+    HistoricalDnsResponseV22ToJSON,
     ReverseDnsResponseFromJSON,
     ReverseDnsResponseToJSON,
+    ReverseDnsResponseV22FromJSON,
+    ReverseDnsResponseV22ToJSON,
+    ReverseDnsResponseV23FromJSON,
+    ReverseDnsResponseV23ToJSON,
 } from '../models/index';
 
 export interface DnsBulkOperationRequest {
@@ -50,6 +59,24 @@ export interface DnsHistoricalRequest {
     format?: DnsHistoricalFormatEnum;
 }
 
+export interface DnsHistoricalV22Request {
+    domainName: string;
+    type: string;
+    page?: number;
+    sort?: DnsHistoricalV22SortEnum;
+    sortBy?: DnsHistoricalV22SortByEnum;
+    format?: DnsHistoricalV22FormatEnum;
+}
+
+export interface DnsHistoricalV23Request {
+    domainName: string;
+    type: string;
+    page?: number;
+    sort?: DnsHistoricalV23SortEnum;
+    sortBy?: DnsHistoricalV23SortByEnum;
+    format?: DnsHistoricalV23FormatEnum;
+}
+
 export interface DnsLiveRequest {
     type: string;
     domainName?: string;
@@ -63,6 +90,27 @@ export interface DnsReverseRequest {
     exact?: boolean;
     page?: number;
     format?: DnsReverseFormatEnum;
+    sort?: DnsReverseSortEnum;
+}
+
+export interface DnsReverseV22Request {
+    value: string;
+    type: DnsReverseV22TypeEnum;
+    exact?: boolean;
+    page?: number;
+    sort?: DnsReverseV22SortEnum;
+    sortBy?: DnsReverseV22SortByEnum;
+    format?: DnsReverseV22FormatEnum;
+}
+
+export interface DnsReverseV23Request {
+    value: string;
+    type: DnsReverseV23TypeEnum;
+    exact?: boolean;
+    page?: number;
+    sort?: DnsReverseV23SortEnum;
+    sortBy?: DnsReverseV23SortByEnum;
+    format?: DnsReverseV23FormatEnum;
 }
 
 /**
@@ -110,6 +158,48 @@ export interface DNSApiInterface {
     dnsHistorical(requestParameters: DnsHistoricalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HistoricalDnsResponse>;
 
     /**
+     * Same records as /v2.0/dns/historical, with two differences. Each entry reports firstSeen and lastSeen instead of queryTime, and the results can be sorted. 2 credits per page (100 records/page).
+     * @summary Historical DNS Lookup (v2.2)
+     * @param {string} domainName Domain to look up.
+     * @param {string} type Comma separated DNS record types to return, for example A,MX,TXT. Defaults to all.
+     * @param {number} [page] Page of results to return. Defaults to 1.
+     * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
+     * @param {'firstSeen' | 'lastSeen'} [sortBy] Field to sort on. Only applies when sort is given.
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DNSApiInterface
+     */
+    dnsHistoricalV22Raw(requestParameters: DnsHistoricalV22Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<HistoricalDnsResponseV22>>;
+
+    /**
+     * Same records as /v2.0/dns/historical, with two differences. Each entry reports firstSeen and lastSeen instead of queryTime, and the results can be sorted. 2 credits per page (100 records/page).
+     * Historical DNS Lookup (v2.2)
+     */
+    dnsHistoricalV22(requestParameters: DnsHistoricalV22Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HistoricalDnsResponseV22>;
+
+    /**
+     * Same response as /v2.2/dns/historical. The difference is in error handling. Up to v2.2 a query that failed or ran past the server time limit still returned HTTP 200 with totalRecords 0, which was indistinguishable from a domain with no history. From v2.3 that case returns HTTP 408 instead. 2 credits per page (100 records/page).
+     * @summary Historical DNS Lookup (v2.3)
+     * @param {string} domainName Domain to look up.
+     * @param {string} type Comma separated DNS record types to return, for example A,MX,TXT. Defaults to all.
+     * @param {number} [page] Page of results to return. Defaults to 1.
+     * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
+     * @param {'firstSeen' | 'lastSeen'} [sortBy] Field to sort on. Only applies when sort is given.
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DNSApiInterface
+     */
+    dnsHistoricalV23Raw(requestParameters: DnsHistoricalV23Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<HistoricalDnsResponseV22>>;
+
+    /**
+     * Same response as /v2.2/dns/historical. The difference is in error handling. Up to v2.2 a query that failed or ran past the server time limit still returned HTTP 200 with totalRecords 0, which was indistinguishable from a domain with no history. From v2.3 that case returns HTTP 408 instead. 2 credits per page (100 records/page).
+     * Historical DNS Lookup (v2.3)
+     */
+    dnsHistoricalV23(requestParameters: DnsHistoricalV23Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HistoricalDnsResponseV22>;
+
+    /**
      * Real-time DNS record lookup. 1 credit per query.
      * @summary Live DNS Lookup
      * @param {string} type all or comma-separated: A,MX,NS,TXT,SOA,SPF,AAAA,CNAME
@@ -133,9 +223,10 @@ export interface DNSApiInterface {
      * @summary Reverse DNS Lookup
      * @param {string} value IP, CIDR, or record value
      * @param {'a' | 'mx' | 'cname' | 'ns' | 'aaaa' | 'txt' | 'soa'} type 
-     * @param {boolean} [exact] 
+     * @param {boolean} [exact] Set true to match value exactly. Defaults to false, where value is treated as a pattern and \&#39;*\&#39; matches any characters. Ignored for A and AAAA records, which always match the IP.
      * @param {number} [page] 
      * @param {'json' | 'xml'} [format] 
+     * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof DNSApiInterface
@@ -147,6 +238,50 @@ export interface DNSApiInterface {
      * Reverse DNS Lookup
      */
     dnsReverse(requestParameters: DnsReverseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseDnsResponse>;
+
+    /**
+     * Same search as /v2.1/dns/reverse. Each entry reports firstSeen and lastSeen instead of queryTime, and the results can be sorted. 5 credits per page.
+     * @summary Reverse DNS Lookup (v2.2)
+     * @param {string} value IP, CIDR, or record value
+     * @param {'a' | 'mx' | 'cname' | 'ns' | 'aaaa' | 'txt' | 'soa'} type DNS record type to search by.
+     * @param {boolean} [exact] Set true to match value exactly. Defaults to false, where value is treated as a pattern and \&#39;*\&#39; matches any characters. Ignored for A and AAAA records, which always match the IP.
+     * @param {number} [page] Page of results to return. Defaults to 1.
+     * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
+     * @param {'firstSeen' | 'lastSeen'} [sortBy] Field to sort on. Only applies when sort is given.
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DNSApiInterface
+     */
+    dnsReverseV22Raw(requestParameters: DnsReverseV22Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseDnsResponseV22>>;
+
+    /**
+     * Same search as /v2.1/dns/reverse. Each entry reports firstSeen and lastSeen instead of queryTime, and the results can be sorted. 5 credits per page.
+     * Reverse DNS Lookup (v2.2)
+     */
+    dnsReverseV22(requestParameters: DnsReverseV22Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseDnsResponseV22>;
+
+    /**
+     * Same search as /v2.2/dns/reverse, with a bounded total. Counting every match of a broad search can take minutes, so from v2.3 the count stops at 10,000 and totalRecordsCapped reports whether it did. When totalRecordsCapped is true the real total is higher than totalRecords and totalPages is capped with it. Earlier versions still return the exact total. A query that runs past the server time limit returns HTTP 408. 5 credits per page.
+     * @summary Reverse DNS Lookup (v2.3)
+     * @param {string} value IP, CIDR, or record value
+     * @param {'a' | 'mx' | 'cname' | 'ns' | 'aaaa' | 'txt' | 'soa'} type DNS record type to search by.
+     * @param {boolean} [exact] Set true to match value exactly. Defaults to false, where value is treated as a pattern and \&#39;*\&#39; matches any characters. Ignored for A and AAAA records, which always match the IP.
+     * @param {number} [page] Page of results to return. Defaults to 1.
+     * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
+     * @param {'firstSeen' | 'lastSeen'} [sortBy] Field to sort on. Only applies when sort is given.
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DNSApiInterface
+     */
+    dnsReverseV23Raw(requestParameters: DnsReverseV23Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseDnsResponseV23>>;
+
+    /**
+     * Same search as /v2.2/dns/reverse, with a bounded total. Counting every match of a broad search can take minutes, so from v2.3 the count stops at 10,000 and totalRecordsCapped reports whether it did. When totalRecordsCapped is true the real total is higher than totalRecords and totalPages is capped with it. Earlier versions still return the exact total. A query that runs past the server time limit returns HTTP 408. 5 credits per page.
+     * Reverse DNS Lookup (v2.3)
+     */
+    dnsReverseV23(requestParameters: DnsReverseV23Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseDnsResponseV23>;
 
 }
 
@@ -275,6 +410,146 @@ export class DNSApi extends runtime.BaseAPI implements DNSApiInterface {
     }
 
     /**
+     * Same records as /v2.0/dns/historical, with two differences. Each entry reports firstSeen and lastSeen instead of queryTime, and the results can be sorted. 2 credits per page (100 records/page).
+     * Historical DNS Lookup (v2.2)
+     */
+    async dnsHistoricalV22Raw(requestParameters: DnsHistoricalV22Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<HistoricalDnsResponseV22>> {
+        if (requestParameters['domainName'] == null) {
+            throw new runtime.RequiredError(
+                'domainName',
+                'Required parameter "domainName" was null or undefined when calling dnsHistoricalV22().'
+            );
+        }
+
+        if (requestParameters['type'] == null) {
+            throw new runtime.RequiredError(
+                'type',
+                'Required parameter "type" was null or undefined when calling dnsHistoricalV22().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['domainName'] != null) {
+            queryParameters['domainName'] = requestParameters['domainName'];
+        }
+
+        if (requestParameters['type'] != null) {
+            queryParameters['type'] = requestParameters['type'];
+        }
+
+        if (requestParameters['page'] != null) {
+            queryParameters['page'] = requestParameters['page'];
+        }
+
+        if (requestParameters['sort'] != null) {
+            queryParameters['sort'] = requestParameters['sort'];
+        }
+
+        if (requestParameters['sortBy'] != null) {
+            queryParameters['sortBy'] = requestParameters['sortBy'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v2.2/dns/historical`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => HistoricalDnsResponseV22FromJSON(jsonValue));
+    }
+
+    /**
+     * Same records as /v2.0/dns/historical, with two differences. Each entry reports firstSeen and lastSeen instead of queryTime, and the results can be sorted. 2 credits per page (100 records/page).
+     * Historical DNS Lookup (v2.2)
+     */
+    async dnsHistoricalV22(requestParameters: DnsHistoricalV22Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HistoricalDnsResponseV22> {
+        const response = await this.dnsHistoricalV22Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Same response as /v2.2/dns/historical. The difference is in error handling. Up to v2.2 a query that failed or ran past the server time limit still returned HTTP 200 with totalRecords 0, which was indistinguishable from a domain with no history. From v2.3 that case returns HTTP 408 instead. 2 credits per page (100 records/page).
+     * Historical DNS Lookup (v2.3)
+     */
+    async dnsHistoricalV23Raw(requestParameters: DnsHistoricalV23Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<HistoricalDnsResponseV22>> {
+        if (requestParameters['domainName'] == null) {
+            throw new runtime.RequiredError(
+                'domainName',
+                'Required parameter "domainName" was null or undefined when calling dnsHistoricalV23().'
+            );
+        }
+
+        if (requestParameters['type'] == null) {
+            throw new runtime.RequiredError(
+                'type',
+                'Required parameter "type" was null or undefined when calling dnsHistoricalV23().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['domainName'] != null) {
+            queryParameters['domainName'] = requestParameters['domainName'];
+        }
+
+        if (requestParameters['type'] != null) {
+            queryParameters['type'] = requestParameters['type'];
+        }
+
+        if (requestParameters['page'] != null) {
+            queryParameters['page'] = requestParameters['page'];
+        }
+
+        if (requestParameters['sort'] != null) {
+            queryParameters['sort'] = requestParameters['sort'];
+        }
+
+        if (requestParameters['sortBy'] != null) {
+            queryParameters['sortBy'] = requestParameters['sortBy'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v2.3/dns/historical`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => HistoricalDnsResponseV22FromJSON(jsonValue));
+    }
+
+    /**
+     * Same response as /v2.2/dns/historical. The difference is in error handling. Up to v2.2 a query that failed or ran past the server time limit still returned HTTP 200 with totalRecords 0, which was indistinguishable from a domain with no history. From v2.3 that case returns HTTP 408 instead. 2 credits per page (100 records/page).
+     * Historical DNS Lookup (v2.3)
+     */
+    async dnsHistoricalV23(requestParameters: DnsHistoricalV23Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HistoricalDnsResponseV22> {
+        const response = await this.dnsHistoricalV23Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Real-time DNS record lookup. 1 credit per query.
      * Live DNS Lookup
      */
@@ -370,6 +645,10 @@ export class DNSApi extends runtime.BaseAPI implements DNSApiInterface {
             queryParameters['format'] = requestParameters['format'];
         }
 
+        if (requestParameters['sort'] != null) {
+            queryParameters['sort'] = requestParameters['sort'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (this.configuration && this.configuration.apiKey) {
@@ -395,6 +674,154 @@ export class DNSApi extends runtime.BaseAPI implements DNSApiInterface {
         return await response.value();
     }
 
+    /**
+     * Same search as /v2.1/dns/reverse. Each entry reports firstSeen and lastSeen instead of queryTime, and the results can be sorted. 5 credits per page.
+     * Reverse DNS Lookup (v2.2)
+     */
+    async dnsReverseV22Raw(requestParameters: DnsReverseV22Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseDnsResponseV22>> {
+        if (requestParameters['value'] == null) {
+            throw new runtime.RequiredError(
+                'value',
+                'Required parameter "value" was null or undefined when calling dnsReverseV22().'
+            );
+        }
+
+        if (requestParameters['type'] == null) {
+            throw new runtime.RequiredError(
+                'type',
+                'Required parameter "type" was null or undefined when calling dnsReverseV22().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['value'] != null) {
+            queryParameters['value'] = requestParameters['value'];
+        }
+
+        if (requestParameters['type'] != null) {
+            queryParameters['type'] = requestParameters['type'];
+        }
+
+        if (requestParameters['exact'] != null) {
+            queryParameters['exact'] = requestParameters['exact'];
+        }
+
+        if (requestParameters['page'] != null) {
+            queryParameters['page'] = requestParameters['page'];
+        }
+
+        if (requestParameters['sort'] != null) {
+            queryParameters['sort'] = requestParameters['sort'];
+        }
+
+        if (requestParameters['sortBy'] != null) {
+            queryParameters['sortBy'] = requestParameters['sortBy'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v2.2/dns/reverse`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ReverseDnsResponseV22FromJSON(jsonValue));
+    }
+
+    /**
+     * Same search as /v2.1/dns/reverse. Each entry reports firstSeen and lastSeen instead of queryTime, and the results can be sorted. 5 credits per page.
+     * Reverse DNS Lookup (v2.2)
+     */
+    async dnsReverseV22(requestParameters: DnsReverseV22Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseDnsResponseV22> {
+        const response = await this.dnsReverseV22Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Same search as /v2.2/dns/reverse, with a bounded total. Counting every match of a broad search can take minutes, so from v2.3 the count stops at 10,000 and totalRecordsCapped reports whether it did. When totalRecordsCapped is true the real total is higher than totalRecords and totalPages is capped with it. Earlier versions still return the exact total. A query that runs past the server time limit returns HTTP 408. 5 credits per page.
+     * Reverse DNS Lookup (v2.3)
+     */
+    async dnsReverseV23Raw(requestParameters: DnsReverseV23Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseDnsResponseV23>> {
+        if (requestParameters['value'] == null) {
+            throw new runtime.RequiredError(
+                'value',
+                'Required parameter "value" was null or undefined when calling dnsReverseV23().'
+            );
+        }
+
+        if (requestParameters['type'] == null) {
+            throw new runtime.RequiredError(
+                'type',
+                'Required parameter "type" was null or undefined when calling dnsReverseV23().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['value'] != null) {
+            queryParameters['value'] = requestParameters['value'];
+        }
+
+        if (requestParameters['type'] != null) {
+            queryParameters['type'] = requestParameters['type'];
+        }
+
+        if (requestParameters['exact'] != null) {
+            queryParameters['exact'] = requestParameters['exact'];
+        }
+
+        if (requestParameters['page'] != null) {
+            queryParameters['page'] = requestParameters['page'];
+        }
+
+        if (requestParameters['sort'] != null) {
+            queryParameters['sort'] = requestParameters['sort'];
+        }
+
+        if (requestParameters['sortBy'] != null) {
+            queryParameters['sortBy'] = requestParameters['sortBy'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v2.3/dns/reverse`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ReverseDnsResponseV23FromJSON(jsonValue));
+    }
+
+    /**
+     * Same search as /v2.2/dns/reverse, with a bounded total. Counting every match of a broad search can take minutes, so from v2.3 the count stops at 10,000 and totalRecordsCapped reports whether it did. When totalRecordsCapped is true the real total is higher than totalRecords and totalPages is capped with it. Earlier versions still return the exact total. A query that runs past the server time limit returns HTTP 408. 5 credits per page.
+     * Reverse DNS Lookup (v2.3)
+     */
+    async dnsReverseV23(requestParameters: DnsReverseV23Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseDnsResponseV23> {
+        const response = await this.dnsReverseV23Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
 }
 
 /**
@@ -413,6 +840,54 @@ export const DnsHistoricalFormatEnum = {
     Xml: 'xml'
 } as const;
 export type DnsHistoricalFormatEnum = typeof DnsHistoricalFormatEnum[keyof typeof DnsHistoricalFormatEnum];
+/**
+ * @export
+ */
+export const DnsHistoricalV22SortEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type DnsHistoricalV22SortEnum = typeof DnsHistoricalV22SortEnum[keyof typeof DnsHistoricalV22SortEnum];
+/**
+ * @export
+ */
+export const DnsHistoricalV22SortByEnum = {
+    FirstSeen: 'firstSeen',
+    LastSeen: 'lastSeen'
+} as const;
+export type DnsHistoricalV22SortByEnum = typeof DnsHistoricalV22SortByEnum[keyof typeof DnsHistoricalV22SortByEnum];
+/**
+ * @export
+ */
+export const DnsHistoricalV22FormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type DnsHistoricalV22FormatEnum = typeof DnsHistoricalV22FormatEnum[keyof typeof DnsHistoricalV22FormatEnum];
+/**
+ * @export
+ */
+export const DnsHistoricalV23SortEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type DnsHistoricalV23SortEnum = typeof DnsHistoricalV23SortEnum[keyof typeof DnsHistoricalV23SortEnum];
+/**
+ * @export
+ */
+export const DnsHistoricalV23SortByEnum = {
+    FirstSeen: 'firstSeen',
+    LastSeen: 'lastSeen'
+} as const;
+export type DnsHistoricalV23SortByEnum = typeof DnsHistoricalV23SortByEnum[keyof typeof DnsHistoricalV23SortByEnum];
+/**
+ * @export
+ */
+export const DnsHistoricalV23FormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type DnsHistoricalV23FormatEnum = typeof DnsHistoricalV23FormatEnum[keyof typeof DnsHistoricalV23FormatEnum];
 /**
  * @export
  */
@@ -442,3 +917,85 @@ export const DnsReverseFormatEnum = {
     Xml: 'xml'
 } as const;
 export type DnsReverseFormatEnum = typeof DnsReverseFormatEnum[keyof typeof DnsReverseFormatEnum];
+/**
+ * @export
+ */
+export const DnsReverseSortEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type DnsReverseSortEnum = typeof DnsReverseSortEnum[keyof typeof DnsReverseSortEnum];
+/**
+ * @export
+ */
+export const DnsReverseV22TypeEnum = {
+    A: 'a',
+    Mx: 'mx',
+    Cname: 'cname',
+    Ns: 'ns',
+    Aaaa: 'aaaa',
+    Txt: 'txt',
+    Soa: 'soa'
+} as const;
+export type DnsReverseV22TypeEnum = typeof DnsReverseV22TypeEnum[keyof typeof DnsReverseV22TypeEnum];
+/**
+ * @export
+ */
+export const DnsReverseV22SortEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type DnsReverseV22SortEnum = typeof DnsReverseV22SortEnum[keyof typeof DnsReverseV22SortEnum];
+/**
+ * @export
+ */
+export const DnsReverseV22SortByEnum = {
+    FirstSeen: 'firstSeen',
+    LastSeen: 'lastSeen'
+} as const;
+export type DnsReverseV22SortByEnum = typeof DnsReverseV22SortByEnum[keyof typeof DnsReverseV22SortByEnum];
+/**
+ * @export
+ */
+export const DnsReverseV22FormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type DnsReverseV22FormatEnum = typeof DnsReverseV22FormatEnum[keyof typeof DnsReverseV22FormatEnum];
+/**
+ * @export
+ */
+export const DnsReverseV23TypeEnum = {
+    A: 'a',
+    Mx: 'mx',
+    Cname: 'cname',
+    Ns: 'ns',
+    Aaaa: 'aaaa',
+    Txt: 'txt',
+    Soa: 'soa'
+} as const;
+export type DnsReverseV23TypeEnum = typeof DnsReverseV23TypeEnum[keyof typeof DnsReverseV23TypeEnum];
+/**
+ * @export
+ */
+export const DnsReverseV23SortEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type DnsReverseV23SortEnum = typeof DnsReverseV23SortEnum[keyof typeof DnsReverseV23SortEnum];
+/**
+ * @export
+ */
+export const DnsReverseV23SortByEnum = {
+    FirstSeen: 'firstSeen',
+    LastSeen: 'lastSeen'
+} as const;
+export type DnsReverseV23SortByEnum = typeof DnsReverseV23SortByEnum[keyof typeof DnsReverseV23SortByEnum];
+/**
+ * @export
+ */
+export const DnsReverseV23FormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type DnsReverseV23FormatEnum = typeof DnsReverseV23FormatEnum[keyof typeof DnsReverseV23FormatEnum];
