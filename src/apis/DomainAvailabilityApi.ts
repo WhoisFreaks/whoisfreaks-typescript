@@ -17,7 +17,9 @@ import * as runtime from '../runtime';
 import type {
   BulkDomainAvailabilityRequest,
   BulkDomainAvailabilityResponse,
+  BulkDomainAvailabilityResponseV3,
   DomainAvailabilityResponse,
+  DomainAvailabilityResponseV3,
   ErrorResponse,
 } from '../models/index';
 import {
@@ -25,8 +27,12 @@ import {
     BulkDomainAvailabilityRequestToJSON,
     BulkDomainAvailabilityResponseFromJSON,
     BulkDomainAvailabilityResponseToJSON,
+    BulkDomainAvailabilityResponseV3FromJSON,
+    BulkDomainAvailabilityResponseV3ToJSON,
     DomainAvailabilityResponseFromJSON,
     DomainAvailabilityResponseToJSON,
+    DomainAvailabilityResponseV3FromJSON,
+    DomainAvailabilityResponseV3ToJSON,
     ErrorResponseFromJSON,
     ErrorResponseToJSON,
 } from '../models/index';
@@ -37,11 +43,24 @@ export interface BulkDomainAvailabilityV2Request {
     format?: BulkDomainAvailabilityV2FormatEnum;
 }
 
+export interface BulkDomainAvailabilityV3Request {
+    bulkDomainAvailabilityRequest: BulkDomainAvailabilityRequest;
+    domain?: string;
+    format?: BulkDomainAvailabilityV3FormatEnum;
+}
+
 export interface DomainAvailabilityV2Request {
     domain: string;
     sug?: boolean;
     count?: number;
     format?: DomainAvailabilityV2FormatEnum;
+}
+
+export interface DomainAvailabilityV3Request {
+    domain: string;
+    sug?: boolean;
+    count?: number;
+    format?: DomainAvailabilityV3FormatEnum;
 }
 
 /**
@@ -70,6 +89,24 @@ export interface DomainAvailabilityApiInterface {
     bulkDomainAvailabilityV2(requestParameters: BulkDomainAvailabilityV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BulkDomainAvailabilityResponse>;
 
     /**
+     * Two bulk modes. Mode 1: POST domainNames array. Mode 2: POST tld array plus domain query param. Max 100 domains per request. Same request as v2.0; each UNAVAILABLE domain also returns lifecycle_stage, expiry_date and domain_status. 1 credit per domain checked.
+     * @summary Bulk Domain Availability Check with Lifecycle Stage (v3.0)
+     * @param {BulkDomainAvailabilityRequest} bulkDomainAvailabilityRequest 
+     * @param {string} [domain] Required for TLD-mode bulk check (base domain).
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DomainAvailabilityApiInterface
+     */
+    bulkDomainAvailabilityV3Raw(requestParameters: BulkDomainAvailabilityV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BulkDomainAvailabilityResponseV3>>;
+
+    /**
+     * Two bulk modes. Mode 1: POST domainNames array. Mode 2: POST tld array plus domain query param. Max 100 domains per request. Same request as v2.0; each UNAVAILABLE domain also returns lifecycle_stage, expiry_date and domain_status. 1 credit per domain checked.
+     * Bulk Domain Availability Check with Lifecycle Stage (v3.0)
+     */
+    bulkDomainAvailabilityV3(requestParameters: BulkDomainAvailabilityV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BulkDomainAvailabilityResponseV3>;
+
+    /**
      * Check availability of a single domain and optionally get suggestions across multiple TLDs. 1 credit per domain checked. sug=false checks only the queried domain; sug=true returns up to `count` (max 100) TLD suggestions.
      * @summary Domain Availability Check with Suggestions
      * @param {string} domain The domain name to check
@@ -87,6 +124,25 @@ export interface DomainAvailabilityApiInterface {
      * Domain Availability Check with Suggestions
      */
     domainAvailabilityV2(requestParameters: DomainAvailabilityV2Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DomainAvailabilityResponse>;
+
+    /**
+     * Check availability of a single domain and optionally get suggestions across multiple TLDs. Same request as v2.0; for each UNAVAILABLE domain v3.0 also returns lifecycle_stage, expiry_date and domain_status from the live WHOIS lookup, at the same credit cost. 1 credit per domain checked. sug=false checks only the queried domain; sug=true returns up to `count` (max 100) TLD suggestions.
+     * @summary Domain Availability Check with Lifecycle Stage (v3.0)
+     * @param {string} domain The domain name to check
+     * @param {boolean} [sug] Whether to return TLD suggestions alongside the queried domain.
+     * @param {number} [count] Number of TLD suggestions to return when sug&#x3D;true, from 5 to 100. A value below 5 is treated as 5.
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DomainAvailabilityApiInterface
+     */
+    domainAvailabilityV3Raw(requestParameters: DomainAvailabilityV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DomainAvailabilityResponseV3>>;
+
+    /**
+     * Check availability of a single domain and optionally get suggestions across multiple TLDs. Same request as v2.0; for each UNAVAILABLE domain v3.0 also returns lifecycle_stage, expiry_date and domain_status from the live WHOIS lookup, at the same credit cost. 1 credit per domain checked. sug=false checks only the queried domain; sug=true returns up to `count` (max 100) TLD suggestions.
+     * Domain Availability Check with Lifecycle Stage (v3.0)
+     */
+    domainAvailabilityV3(requestParameters: DomainAvailabilityV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DomainAvailabilityResponseV3>;
 
 }
 
@@ -146,6 +202,56 @@ export class DomainAvailabilityApi extends runtime.BaseAPI implements DomainAvai
     }
 
     /**
+     * Two bulk modes. Mode 1: POST domainNames array. Mode 2: POST tld array plus domain query param. Max 100 domains per request. Same request as v2.0; each UNAVAILABLE domain also returns lifecycle_stage, expiry_date and domain_status. 1 credit per domain checked.
+     * Bulk Domain Availability Check with Lifecycle Stage (v3.0)
+     */
+    async bulkDomainAvailabilityV3Raw(requestParameters: BulkDomainAvailabilityV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BulkDomainAvailabilityResponseV3>> {
+        if (requestParameters['bulkDomainAvailabilityRequest'] == null) {
+            throw new runtime.RequiredError(
+                'bulkDomainAvailabilityRequest',
+                'Required parameter "bulkDomainAvailabilityRequest" was null or undefined when calling bulkDomainAvailabilityV3().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['domain'] != null) {
+            queryParameters['domain'] = requestParameters['domain'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v3.0/domain/availability`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: BulkDomainAvailabilityRequestToJSON(requestParameters['bulkDomainAvailabilityRequest']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => BulkDomainAvailabilityResponseV3FromJSON(jsonValue));
+    }
+
+    /**
+     * Two bulk modes. Mode 1: POST domainNames array. Mode 2: POST tld array plus domain query param. Max 100 domains per request. Same request as v2.0; each UNAVAILABLE domain also returns lifecycle_stage, expiry_date and domain_status. 1 credit per domain checked.
+     * Bulk Domain Availability Check with Lifecycle Stage (v3.0)
+     */
+    async bulkDomainAvailabilityV3(requestParameters: BulkDomainAvailabilityV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<BulkDomainAvailabilityResponseV3> {
+        const response = await this.bulkDomainAvailabilityV3Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Check availability of a single domain and optionally get suggestions across multiple TLDs. 1 credit per domain checked. sug=false checks only the queried domain; sug=true returns up to `count` (max 100) TLD suggestions.
      * Domain Availability Check with Suggestions
      */
@@ -200,6 +306,61 @@ export class DomainAvailabilityApi extends runtime.BaseAPI implements DomainAvai
         return await response.value();
     }
 
+    /**
+     * Check availability of a single domain and optionally get suggestions across multiple TLDs. Same request as v2.0; for each UNAVAILABLE domain v3.0 also returns lifecycle_stage, expiry_date and domain_status from the live WHOIS lookup, at the same credit cost. 1 credit per domain checked. sug=false checks only the queried domain; sug=true returns up to `count` (max 100) TLD suggestions.
+     * Domain Availability Check with Lifecycle Stage (v3.0)
+     */
+    async domainAvailabilityV3Raw(requestParameters: DomainAvailabilityV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DomainAvailabilityResponseV3>> {
+        if (requestParameters['domain'] == null) {
+            throw new runtime.RequiredError(
+                'domain',
+                'Required parameter "domain" was null or undefined when calling domainAvailabilityV3().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['domain'] != null) {
+            queryParameters['domain'] = requestParameters['domain'];
+        }
+
+        if (requestParameters['sug'] != null) {
+            queryParameters['sug'] = requestParameters['sug'];
+        }
+
+        if (requestParameters['count'] != null) {
+            queryParameters['count'] = requestParameters['count'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v3.0/domain/availability`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DomainAvailabilityResponseV3FromJSON(jsonValue));
+    }
+
+    /**
+     * Check availability of a single domain and optionally get suggestions across multiple TLDs. Same request as v2.0; for each UNAVAILABLE domain v3.0 also returns lifecycle_stage, expiry_date and domain_status from the live WHOIS lookup, at the same credit cost. 1 credit per domain checked. sug=false checks only the queried domain; sug=true returns up to `count` (max 100) TLD suggestions.
+     * Domain Availability Check with Lifecycle Stage (v3.0)
+     */
+    async domainAvailabilityV3(requestParameters: DomainAvailabilityV3Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DomainAvailabilityResponseV3> {
+        const response = await this.domainAvailabilityV3Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
 }
 
 /**
@@ -213,8 +374,24 @@ export type BulkDomainAvailabilityV2FormatEnum = typeof BulkDomainAvailabilityV2
 /**
  * @export
  */
+export const BulkDomainAvailabilityV3FormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type BulkDomainAvailabilityV3FormatEnum = typeof BulkDomainAvailabilityV3FormatEnum[keyof typeof BulkDomainAvailabilityV3FormatEnum];
+/**
+ * @export
+ */
 export const DomainAvailabilityV2FormatEnum = {
     Json: 'json',
     Xml: 'xml'
 } as const;
 export type DomainAvailabilityV2FormatEnum = typeof DomainAvailabilityV2FormatEnum[keyof typeof DomainAvailabilityV2FormatEnum];
+/**
+ * @export
+ */
+export const DomainAvailabilityV3FormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type DomainAvailabilityV3FormatEnum = typeof DomainAvailabilityV3FormatEnum[keyof typeof DomainAvailabilityV3FormatEnum];

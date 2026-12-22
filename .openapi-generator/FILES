@@ -39,6 +39,7 @@ src/models/AsnWhoisResponse.ts
 src/models/BulkDnsResponse.ts
 src/models/BulkDomainAvailabilityRequest.ts
 src/models/BulkDomainAvailabilityResponse.ts
+src/models/BulkDomainAvailabilityResponseV3.ts
 src/models/BulkGeolocationRequest.ts
 src/models/BulkIpReputationV2Request.ts
 src/models/BulkWhoisItem.ts
@@ -59,7 +60,9 @@ src/models/DnsEntryV22.ts
 src/models/DnsRecord.ts
 src/models/DnsResponse.ts
 src/models/DomainAvailabilityItem.ts
+src/models/DomainAvailabilityItemV3.ts
 src/models/DomainAvailabilityResponse.ts
+src/models/DomainAvailabilityResponseV3.ts
 src/models/DomainReputationInput.ts
 src/models/DomainReputationResponse.ts
 src/models/EligibilityInfo.ts
