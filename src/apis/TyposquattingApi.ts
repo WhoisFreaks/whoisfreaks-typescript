@@ -39,6 +39,7 @@ export interface TyposquattingRequest {
     keyword?: string;
     pattern?: string;
     pageToken?: string;
+    includeCombos?: boolean;
 }
 
 /**
@@ -73,6 +74,7 @@ export interface TyposquattingApiInterface {
      * @param {string} [keyword] 
      * @param {string} [pattern] 
      * @param {string} [pageToken] 
+     * @param {boolean} [includeCombos] Set true to also return registered domains whose name starts with the keyword, such as googlepay.net for google. Works only with keyword and is ignored with pattern. Send it again with pageToken on every page.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof TyposquattingApiInterface
@@ -157,6 +159,10 @@ export class TyposquattingApi extends runtime.BaseAPI implements TyposquattingAp
 
         if (requestParameters['pageToken'] != null) {
             queryParameters['pageToken'] = requestParameters['pageToken'];
+        }
+
+        if (requestParameters['includeCombos'] != null) {
+            queryParameters['includeCombos'] = requestParameters['includeCombos'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
