@@ -21,9 +21,11 @@ import type {
   ErrorResponse,
   HistoricalDnsResponse,
   HistoricalDnsResponseV22,
+  HistoricalDnsResponseV24,
   ReverseDnsResponse,
   ReverseDnsResponseV22,
   ReverseDnsResponseV23,
+  ReverseDnsResponseV24,
 } from '../models/index';
 import {
     BulkDnsResponseFromJSON,
@@ -38,18 +40,24 @@ import {
     HistoricalDnsResponseToJSON,
     HistoricalDnsResponseV22FromJSON,
     HistoricalDnsResponseV22ToJSON,
+    HistoricalDnsResponseV24FromJSON,
+    HistoricalDnsResponseV24ToJSON,
     ReverseDnsResponseFromJSON,
     ReverseDnsResponseToJSON,
     ReverseDnsResponseV22FromJSON,
     ReverseDnsResponseV22ToJSON,
     ReverseDnsResponseV23FromJSON,
     ReverseDnsResponseV23ToJSON,
+    ReverseDnsResponseV24FromJSON,
+    ReverseDnsResponseV24ToJSON,
 } from '../models/index';
 
 export interface DnsBulkOperationRequest {
     type: string;
     dnsBulkRequest: DnsBulkRequest;
     format?: DnsBulkOperationFormatEnum;
+    cnameDepth?: number;
+    isAuthoritative?: boolean;
 }
 
 export interface DnsHistoricalRequest {
@@ -77,11 +85,23 @@ export interface DnsHistoricalV23Request {
     format?: DnsHistoricalV23FormatEnum;
 }
 
+export interface DnsHistoricalV24Request {
+    domainName: string;
+    type: string;
+    page?: number;
+    sort?: DnsHistoricalV24SortEnum;
+    sortBy?: DnsHistoricalV24SortByEnum;
+    format?: DnsHistoricalV24FormatEnum;
+}
+
 export interface DnsLiveRequest {
     type: string;
     domainName?: string;
     ipAddress?: string;
     format?: DnsLiveFormatEnum;
+    cnameDepth?: number;
+    relativeRecords?: boolean;
+    isAuthoritative?: boolean;
 }
 
 export interface DnsReverseRequest {
@@ -113,6 +133,16 @@ export interface DnsReverseV23Request {
     format?: DnsReverseV23FormatEnum;
 }
 
+export interface DnsReverseV24Request {
+    value: string;
+    type: DnsReverseV24TypeEnum;
+    exact?: boolean;
+    page?: number;
+    sort?: DnsReverseV24SortEnum;
+    sortBy?: DnsReverseV24SortByEnum;
+    format?: DnsReverseV24FormatEnum;
+}
+
 /**
  * DNSApi - interface
  * 
@@ -126,6 +156,8 @@ export interface DNSApiInterface {
      * @param {string} type 
      * @param {DnsBulkRequest} dnsBulkRequest 
      * @param {'json' | 'xml'} [format] 
+     * @param {number} [cnameDepth] How many CNAME links to follow before returning the records they point at, from 0 (the default) to 15. Any other value is refused with 400. Even at 0, a normal lookup also returns the addresses at the end of an alias chain. Set isAuthoritative&#x3D;true to leave them out. Note the spelling: the single lookup endpoint names this cnameDepth.
+     * @param {boolean} [isAuthoritative] Set true to read the records from each zone\&#39;s own nameservers instead of a recursive resolver, so every TTL is the zone\&#39;s full value rather than what is left of a cached copy. A name that is an alias into another zone then returns its CNAME and no address; pass cname_depth to follow it. Answers read this way are not added to the DNS history database.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof DNSApiInterface
@@ -161,7 +193,7 @@ export interface DNSApiInterface {
      * Same records as /v2.0/dns/historical, with two differences. Each entry reports firstSeen and lastSeen instead of queryTime, and the results can be sorted. 2 credits per page (100 records/page).
      * @summary Historical DNS Lookup (v2.2)
      * @param {string} domainName Domain to look up.
-     * @param {string} type Comma separated DNS record types to return, for example A,MX,TXT. Defaults to all.
+     * @param {string} type all, or a comma separated list of A, AAAA, NS, MX, CNAME, TXT, SPF and SOA. A request without it is refused with 400.
      * @param {number} [page] Page of results to return. Defaults to 1.
      * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
      * @param {'firstSeen' | 'lastSeen'} [sortBy] Field to sort on. Only applies when sort is given.
@@ -182,7 +214,7 @@ export interface DNSApiInterface {
      * Same response as /v2.2/dns/historical. The difference is in error handling. Up to v2.2 a query that failed or ran past the server time limit still returned HTTP 200 with totalRecords 0, which was indistinguishable from a domain with no history. From v2.3 that case returns HTTP 408 instead. 2 credits per page (100 records/page).
      * @summary Historical DNS Lookup (v2.3)
      * @param {string} domainName Domain to look up.
-     * @param {string} type Comma separated DNS record types to return, for example A,MX,TXT. Defaults to all.
+     * @param {string} type all, or a comma separated list of A, AAAA, NS, MX, CNAME, TXT, SPF and SOA. A request without it is refused with 400.
      * @param {number} [page] Page of results to return. Defaults to 1.
      * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
      * @param {'firstSeen' | 'lastSeen'} [sortBy] Field to sort on. Only applies when sort is given.
@@ -200,12 +232,36 @@ export interface DNSApiInterface {
     dnsHistoricalV23(requestParameters: DnsHistoricalV23Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HistoricalDnsResponseV22>;
 
     /**
+     * Every record carries its own firstSeen and lastSeen. An entry still groups the records last seen on the same day, and its firstSeen is the earliest one among them. Up to v2.3 only the entry had dates, so records that shared a last seen day also shared one firstSeen. A name without history and a page after the last one both return HTTP 404. 2 credits per page (100 records/page).
+     * @summary Historical DNS Lookup (v2.4)
+     * @param {string} domainName Domain to look up.
+     * @param {string} type all, or a comma separated list of A, AAAA, NS, MX, CNAME, TXT, SPF and SOA. A request without it is refused with 400.
+     * @param {number} [page] Page of results to return. Defaults to 1.
+     * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
+     * @param {'firstSeen' | 'lastSeen'} [sortBy] Field to sort on. Only applies when sort is given.
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DNSApiInterface
+     */
+    dnsHistoricalV24Raw(requestParameters: DnsHistoricalV24Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<HistoricalDnsResponseV24>>;
+
+    /**
+     * Every record carries its own firstSeen and lastSeen. An entry still groups the records last seen on the same day, and its firstSeen is the earliest one among them. Up to v2.3 only the entry had dates, so records that shared a last seen day also shared one firstSeen. A name without history and a page after the last one both return HTTP 404. 2 credits per page (100 records/page).
+     * Historical DNS Lookup (v2.4)
+     */
+    dnsHistoricalV24(requestParameters: DnsHistoricalV24Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HistoricalDnsResponseV24>;
+
+    /**
      * Real-time DNS record lookup. 1 credit per query.
      * @summary Live DNS Lookup
-     * @param {string} type all or comma-separated: A,MX,NS,TXT,SOA,SPF,AAAA,CNAME
+     * @param {string} type all, or a comma separated list of A, AAAA, NS, MX, CNAME, TXT, SPF and SOA. A request without it is refused with 400.
      * @param {string} [domainName] 
      * @param {string} [ipAddress] Use for PTR lookups
      * @param {'json' | 'xml'} [format] 
+     * @param {number} [cnameDepth] How many CNAME links to follow before returning the records they point at, from 0 (the default) to 15. Any other value is refused with 400. Even at 0, a normal lookup also returns the addresses at the end of an alias chain. Set relativeRecords&#x3D;false or isAuthoritative&#x3D;true to leave them out.
+     * @param {boolean} [relativeRecords] Keeps the records picked up for other names along the way, such as a CNAME target\&#39;s own records. Set false to return only the records whose name is the queried domain itself. PTR records are kept either way.
+     * @param {boolean} [isAuthoritative] Set true to read the records from the zone\&#39;s own nameservers instead of a recursive resolver, so every TTL is the zone\&#39;s full value rather than what is left of a cached copy. A name that is an alias into another zone then returns its CNAME and no address, because that is all the zone holds: pass cnameDepth to follow it. Answers read this way are not added to the DNS history database.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof DNSApiInterface
@@ -221,8 +277,8 @@ export interface DNSApiInterface {
     /**
      * Search domains by IP or DNS value. 5 credits per page.
      * @summary Reverse DNS Lookup
-     * @param {string} value IP, CIDR, or record value
-     * @param {'a' | 'mx' | 'cname' | 'ns' | 'aaaa' | 'txt' | 'soa'} type 
+     * @param {string} value What to search for; what fits depends on type. For a and aaaa, an IP address or a CIDR range, from /16 to /32 for IPv4 and from /64 to /128 for IPv6. For ns, mx and cname, a host name. For txt and spf, the text of the record. For soa, the contact mailbox (the admin field) written as a host name, such as hostmaster.example.com, not the name server.
+     * @param {'a' | 'mx' | 'cname' | 'ns' | 'aaaa' | 'txt' | 'soa' | 'spf'} type 
      * @param {boolean} [exact] Set true to match value exactly. Defaults to false, where value is treated as a pattern and \&#39;*\&#39; matches any characters. Ignored for A and AAAA records, which always match the IP.
      * @param {number} [page] 
      * @param {'json' | 'xml'} [format] 
@@ -242,8 +298,8 @@ export interface DNSApiInterface {
     /**
      * Same search as /v2.1/dns/reverse. Each entry reports firstSeen and lastSeen instead of queryTime, and the results can be sorted. 5 credits per page.
      * @summary Reverse DNS Lookup (v2.2)
-     * @param {string} value IP, CIDR, or record value
-     * @param {'a' | 'mx' | 'cname' | 'ns' | 'aaaa' | 'txt' | 'soa'} type DNS record type to search by.
+     * @param {string} value What to search for; what fits depends on type. For a and aaaa, an IP address or a CIDR range, from /16 to /32 for IPv4 and from /64 to /128 for IPv6. For ns, mx and cname, a host name. For txt and spf, the text of the record. For soa, the contact mailbox (the admin field) written as a host name, such as hostmaster.example.com, not the name server.
+     * @param {'a' | 'mx' | 'cname' | 'ns' | 'aaaa' | 'txt' | 'soa' | 'spf'} type DNS record type to search by.
      * @param {boolean} [exact] Set true to match value exactly. Defaults to false, where value is treated as a pattern and \&#39;*\&#39; matches any characters. Ignored for A and AAAA records, which always match the IP.
      * @param {number} [page] Page of results to return. Defaults to 1.
      * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
@@ -264,8 +320,8 @@ export interface DNSApiInterface {
     /**
      * Same search as /v2.2/dns/reverse, with a bounded total. Counting every match of a broad search can take minutes, so from v2.3 the count stops at 10,000 and totalRecordsCapped reports whether it did. When totalRecordsCapped is true the real total is higher than totalRecords and totalPages is capped with it. Earlier versions still return the exact total. A query that runs past the server time limit returns HTTP 408. 5 credits per page.
      * @summary Reverse DNS Lookup (v2.3)
-     * @param {string} value IP, CIDR, or record value
-     * @param {'a' | 'mx' | 'cname' | 'ns' | 'aaaa' | 'txt' | 'soa'} type DNS record type to search by.
+     * @param {string} value What to search for; what fits depends on type. For a and aaaa, an IP address or a CIDR range, from /16 to /32 for IPv4 and from /64 to /128 for IPv6. For ns, mx and cname, a host name. For txt and spf, the text of the record. For soa, the contact mailbox (the admin field) written as a host name, such as hostmaster.example.com, not the name server.
+     * @param {'a' | 'mx' | 'cname' | 'ns' | 'aaaa' | 'txt' | 'soa' | 'spf'} type DNS record type to search by.
      * @param {boolean} [exact] Set true to match value exactly. Defaults to false, where value is treated as a pattern and \&#39;*\&#39; matches any characters. Ignored for A and AAAA records, which always match the IP.
      * @param {number} [page] Page of results to return. Defaults to 1.
      * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
@@ -282,6 +338,28 @@ export interface DNSApiInterface {
      * Reverse DNS Lookup (v2.3)
      */
     dnsReverseV23(requestParameters: DnsReverseV23Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseDnsResponseV23>;
+
+    /**
+     * Same search as /v2.3/dns/reverse. Every record carries its own firstSeen and lastSeen, and the dates of an entry span all of its records. The total still stops at 10,000 and totalRecordsCapped reports whether it did. A search without matches and a page after the last one both return HTTP 404. 5 credits per page.
+     * @summary Reverse DNS Lookup (v2.4)
+     * @param {string} value What to search for; what fits depends on type. For a and aaaa, an IP address or a CIDR range, from /16 to /32 for IPv4 and from /64 to /128 for IPv6. For ns, mx and cname, a host name. For txt and spf, the text of the record. For soa, the contact mailbox (the admin field) written as a host name, such as hostmaster.example.com, not the name server.
+     * @param {'a' | 'mx' | 'cname' | 'ns' | 'aaaa' | 'txt' | 'soa' | 'spf'} type DNS record type to search by.
+     * @param {boolean} [exact] Set true to match value exactly. Defaults to false, where value is treated as a pattern and \&#39;*\&#39; matches any characters. Ignored for A and AAAA records, which always match the IP.
+     * @param {number} [page] Page of results to return. Defaults to 1.
+     * @param {'asc' | 'desc'} [sort] Sort direction. Omit to leave the results unsorted.
+     * @param {'firstSeen' | 'lastSeen'} [sortBy] Field to sort on. Only applies when sort is given.
+     * @param {'json' | 'xml'} [format] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DNSApiInterface
+     */
+    dnsReverseV24Raw(requestParameters: DnsReverseV24Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseDnsResponseV24>>;
+
+    /**
+     * Same search as /v2.3/dns/reverse. Every record carries its own firstSeen and lastSeen, and the dates of an entry span all of its records. The total still stops at 10,000 and totalRecordsCapped reports whether it did. A search without matches and a page after the last one both return HTTP 404. 5 credits per page.
+     * Reverse DNS Lookup (v2.4)
+     */
+    dnsReverseV24(requestParameters: DnsReverseV24Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseDnsResponseV24>;
 
 }
 
@@ -317,6 +395,14 @@ export class DNSApi extends runtime.BaseAPI implements DNSApiInterface {
 
         if (requestParameters['format'] != null) {
             queryParameters['format'] = requestParameters['format'];
+        }
+
+        if (requestParameters['cnameDepth'] != null) {
+            queryParameters['cname_depth'] = requestParameters['cnameDepth'];
+        }
+
+        if (requestParameters['isAuthoritative'] != null) {
+            queryParameters['isAuthoritative'] = requestParameters['isAuthoritative'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -550,6 +636,76 @@ export class DNSApi extends runtime.BaseAPI implements DNSApiInterface {
     }
 
     /**
+     * Every record carries its own firstSeen and lastSeen. An entry still groups the records last seen on the same day, and its firstSeen is the earliest one among them. Up to v2.3 only the entry had dates, so records that shared a last seen day also shared one firstSeen. A name without history and a page after the last one both return HTTP 404. 2 credits per page (100 records/page).
+     * Historical DNS Lookup (v2.4)
+     */
+    async dnsHistoricalV24Raw(requestParameters: DnsHistoricalV24Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<HistoricalDnsResponseV24>> {
+        if (requestParameters['domainName'] == null) {
+            throw new runtime.RequiredError(
+                'domainName',
+                'Required parameter "domainName" was null or undefined when calling dnsHistoricalV24().'
+            );
+        }
+
+        if (requestParameters['type'] == null) {
+            throw new runtime.RequiredError(
+                'type',
+                'Required parameter "type" was null or undefined when calling dnsHistoricalV24().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['domainName'] != null) {
+            queryParameters['domainName'] = requestParameters['domainName'];
+        }
+
+        if (requestParameters['type'] != null) {
+            queryParameters['type'] = requestParameters['type'];
+        }
+
+        if (requestParameters['page'] != null) {
+            queryParameters['page'] = requestParameters['page'];
+        }
+
+        if (requestParameters['sort'] != null) {
+            queryParameters['sort'] = requestParameters['sort'];
+        }
+
+        if (requestParameters['sortBy'] != null) {
+            queryParameters['sortBy'] = requestParameters['sortBy'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v2.4/dns/historical`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => HistoricalDnsResponseV24FromJSON(jsonValue));
+    }
+
+    /**
+     * Every record carries its own firstSeen and lastSeen. An entry still groups the records last seen on the same day, and its firstSeen is the earliest one among them. Up to v2.3 only the entry had dates, so records that shared a last seen day also shared one firstSeen. A name without history and a page after the last one both return HTTP 404. 2 credits per page (100 records/page).
+     * Historical DNS Lookup (v2.4)
+     */
+    async dnsHistoricalV24(requestParameters: DnsHistoricalV24Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HistoricalDnsResponseV24> {
+        const response = await this.dnsHistoricalV24Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Real-time DNS record lookup. 1 credit per query.
      * Live DNS Lookup
      */
@@ -577,6 +733,18 @@ export class DNSApi extends runtime.BaseAPI implements DNSApiInterface {
 
         if (requestParameters['format'] != null) {
             queryParameters['format'] = requestParameters['format'];
+        }
+
+        if (requestParameters['cnameDepth'] != null) {
+            queryParameters['cnameDepth'] = requestParameters['cnameDepth'];
+        }
+
+        if (requestParameters['relativeRecords'] != null) {
+            queryParameters['relativeRecords'] = requestParameters['relativeRecords'];
+        }
+
+        if (requestParameters['isAuthoritative'] != null) {
+            queryParameters['isAuthoritative'] = requestParameters['isAuthoritative'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -822,6 +990,80 @@ export class DNSApi extends runtime.BaseAPI implements DNSApiInterface {
         return await response.value();
     }
 
+    /**
+     * Same search as /v2.3/dns/reverse. Every record carries its own firstSeen and lastSeen, and the dates of an entry span all of its records. The total still stops at 10,000 and totalRecordsCapped reports whether it did. A search without matches and a page after the last one both return HTTP 404. 5 credits per page.
+     * Reverse DNS Lookup (v2.4)
+     */
+    async dnsReverseV24Raw(requestParameters: DnsReverseV24Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReverseDnsResponseV24>> {
+        if (requestParameters['value'] == null) {
+            throw new runtime.RequiredError(
+                'value',
+                'Required parameter "value" was null or undefined when calling dnsReverseV24().'
+            );
+        }
+
+        if (requestParameters['type'] == null) {
+            throw new runtime.RequiredError(
+                'type',
+                'Required parameter "type" was null or undefined when calling dnsReverseV24().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['value'] != null) {
+            queryParameters['value'] = requestParameters['value'];
+        }
+
+        if (requestParameters['type'] != null) {
+            queryParameters['type'] = requestParameters['type'];
+        }
+
+        if (requestParameters['exact'] != null) {
+            queryParameters['exact'] = requestParameters['exact'];
+        }
+
+        if (requestParameters['page'] != null) {
+            queryParameters['page'] = requestParameters['page'];
+        }
+
+        if (requestParameters['sort'] != null) {
+            queryParameters['sort'] = requestParameters['sort'];
+        }
+
+        if (requestParameters['sortBy'] != null) {
+            queryParameters['sortBy'] = requestParameters['sortBy'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v2.4/dns/reverse`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ReverseDnsResponseV24FromJSON(jsonValue));
+    }
+
+    /**
+     * Same search as /v2.3/dns/reverse. Every record carries its own firstSeen and lastSeen, and the dates of an entry span all of its records. The total still stops at 10,000 and totalRecordsCapped reports whether it did. A search without matches and a page after the last one both return HTTP 404. 5 credits per page.
+     * Reverse DNS Lookup (v2.4)
+     */
+    async dnsReverseV24(requestParameters: DnsReverseV24Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReverseDnsResponseV24> {
+        const response = await this.dnsReverseV24Raw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
 }
 
 /**
@@ -891,6 +1133,30 @@ export type DnsHistoricalV23FormatEnum = typeof DnsHistoricalV23FormatEnum[keyof
 /**
  * @export
  */
+export const DnsHistoricalV24SortEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type DnsHistoricalV24SortEnum = typeof DnsHistoricalV24SortEnum[keyof typeof DnsHistoricalV24SortEnum];
+/**
+ * @export
+ */
+export const DnsHistoricalV24SortByEnum = {
+    FirstSeen: 'firstSeen',
+    LastSeen: 'lastSeen'
+} as const;
+export type DnsHistoricalV24SortByEnum = typeof DnsHistoricalV24SortByEnum[keyof typeof DnsHistoricalV24SortByEnum];
+/**
+ * @export
+ */
+export const DnsHistoricalV24FormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type DnsHistoricalV24FormatEnum = typeof DnsHistoricalV24FormatEnum[keyof typeof DnsHistoricalV24FormatEnum];
+/**
+ * @export
+ */
 export const DnsLiveFormatEnum = {
     Json: 'json',
     Xml: 'xml'
@@ -906,7 +1172,8 @@ export const DnsReverseTypeEnum = {
     Ns: 'ns',
     Aaaa: 'aaaa',
     Txt: 'txt',
-    Soa: 'soa'
+    Soa: 'soa',
+    Spf: 'spf'
 } as const;
 export type DnsReverseTypeEnum = typeof DnsReverseTypeEnum[keyof typeof DnsReverseTypeEnum];
 /**
@@ -935,7 +1202,8 @@ export const DnsReverseV22TypeEnum = {
     Ns: 'ns',
     Aaaa: 'aaaa',
     Txt: 'txt',
-    Soa: 'soa'
+    Soa: 'soa',
+    Spf: 'spf'
 } as const;
 export type DnsReverseV22TypeEnum = typeof DnsReverseV22TypeEnum[keyof typeof DnsReverseV22TypeEnum];
 /**
@@ -972,7 +1240,8 @@ export const DnsReverseV23TypeEnum = {
     Ns: 'ns',
     Aaaa: 'aaaa',
     Txt: 'txt',
-    Soa: 'soa'
+    Soa: 'soa',
+    Spf: 'spf'
 } as const;
 export type DnsReverseV23TypeEnum = typeof DnsReverseV23TypeEnum[keyof typeof DnsReverseV23TypeEnum];
 /**
@@ -999,3 +1268,41 @@ export const DnsReverseV23FormatEnum = {
     Xml: 'xml'
 } as const;
 export type DnsReverseV23FormatEnum = typeof DnsReverseV23FormatEnum[keyof typeof DnsReverseV23FormatEnum];
+/**
+ * @export
+ */
+export const DnsReverseV24TypeEnum = {
+    A: 'a',
+    Mx: 'mx',
+    Cname: 'cname',
+    Ns: 'ns',
+    Aaaa: 'aaaa',
+    Txt: 'txt',
+    Soa: 'soa',
+    Spf: 'spf'
+} as const;
+export type DnsReverseV24TypeEnum = typeof DnsReverseV24TypeEnum[keyof typeof DnsReverseV24TypeEnum];
+/**
+ * @export
+ */
+export const DnsReverseV24SortEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type DnsReverseV24SortEnum = typeof DnsReverseV24SortEnum[keyof typeof DnsReverseV24SortEnum];
+/**
+ * @export
+ */
+export const DnsReverseV24SortByEnum = {
+    FirstSeen: 'firstSeen',
+    LastSeen: 'lastSeen'
+} as const;
+export type DnsReverseV24SortByEnum = typeof DnsReverseV24SortByEnum[keyof typeof DnsReverseV24SortByEnum];
+/**
+ * @export
+ */
+export const DnsReverseV24FormatEnum = {
+    Json: 'json',
+    Xml: 'xml'
+} as const;
+export type DnsReverseV24FormatEnum = typeof DnsReverseV24FormatEnum[keyof typeof DnsReverseV24FormatEnum];

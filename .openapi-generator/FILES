@@ -57,7 +57,9 @@ src/models/DgaFeatures.ts
 src/models/DgaScore.ts
 src/models/DnsBulkRequest.ts
 src/models/DnsEntryV22.ts
+src/models/DnsEntryV24.ts
 src/models/DnsRecord.ts
+src/models/DnsRecordV24.ts
 src/models/DnsResponse.ts
 src/models/DomainAvailabilityItem.ts
 src/models/DomainAvailabilityItemV3.ts
@@ -75,6 +77,7 @@ src/models/GeoNetwork.ts
 src/models/GeolocationResponse.ts
 src/models/HistoricalDnsResponse.ts
 src/models/HistoricalDnsResponseV22.ts
+src/models/HistoricalDnsResponseV24.ts
 src/models/InetNum.ts
 src/models/IpLocation.ts
 src/models/IpReputationResponse.ts
@@ -99,6 +102,7 @@ src/models/ResellerContactV3.ts
 src/models/ReverseDnsResponse.ts
 src/models/ReverseDnsResponseV22.ts
 src/models/ReverseDnsResponseV23.ts
+src/models/ReverseDnsResponseV24.ts
 src/models/ReverseWhoisCountResponse.ts
 src/models/ReverseWhoisResponse.ts
 src/models/ReverseWhoisV3Response.ts
