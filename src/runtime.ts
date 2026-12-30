@@ -142,7 +142,7 @@ export class BaseAPI {
         if (response && (response.status >= 200 && response.status < 300)) {
             return response;
         }
-        throw new ResponseError(response, 'Response returned an error code');
+        throw createResponseError(response, 'Response returned an error code');
     }
 
     private async createFetchParams(context: RequestOpts, initOverrides?: RequestInit | InitOverrideFunction) {
@@ -267,9 +267,57 @@ function isFormData(value: any): value is FormData {
 }
 
 export class ResponseError extends Error {
-    override name: "ResponseError" = "ResponseError";
+    override name: string = "ResponseError";
     constructor(public response: Response, msg?: string) {
         super(msg);
+    }
+
+    get status(): number {
+        return this.response.status;
+    }
+}
+
+/** HTTP 400: a parameter is missing or invalid. */
+export class BadRequestError extends ResponseError {
+    override name: string = "BadRequestError";
+}
+
+/** HTTP 401: the API key is missing or invalid. */
+export class UnauthorizedError extends ResponseError {
+    override name: string = "UnauthorizedError";
+}
+
+/** HTTP 403: the API key has no access to this resource. */
+export class ForbiddenError extends ResponseError {
+    override name: string = "ForbiddenError";
+}
+
+/** HTTP 404: no record matches. */
+export class NotFoundError extends ResponseError {
+    override name: string = "NotFoundError";
+}
+
+/** HTTP 429: too many requests. */
+export class RateLimitError extends ResponseError {
+    override name: string = "RateLimitError";
+}
+
+/** HTTP 5xx: the API failed to answer. */
+export class ServerError extends ResponseError {
+    override name: string = "ServerError";
+}
+
+function createResponseError(response: Response, msg?: string): ResponseError {
+    switch (response.status) {
+        case 400: return new BadRequestError(response, msg);
+        case 401: return new UnauthorizedError(response, msg);
+        case 403: return new ForbiddenError(response, msg);
+        case 404: return new NotFoundError(response, msg);
+        case 429: return new RateLimitError(response, msg);
+        default:
+            return response.status >= 500 && response.status <= 599
+                ? new ServerError(response, msg)
+                : new ResponseError(response, msg);
     }
 }
 

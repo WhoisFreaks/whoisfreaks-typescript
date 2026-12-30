@@ -31,3 +31,28 @@ export async function* paginate<TResp, TItem>(
     page++;
   }
 }
+
+export interface TokenPagingOpts {
+  /** Stop after this many pages. Each page costs credits. */
+  maxPages?: number;
+}
+
+/**
+ * Iterates all items across token-paged endpoints (reverse WHOIS v3, typosquatting).
+ * fetchPage gets undefined for the first page, then the token of the previous response.
+ * Pages are requested only as the items are consumed.
+ */
+export async function* paginateByToken<TResp, TItem>(
+  fetchPage: (pageToken?: string) => Promise<TResp>,
+  pick: (r: TResp) => { items?: TItem[] | null; nextPageToken?: string | null; },
+  opts: TokenPagingOpts = {},
+): AsyncGenerator<TItem> {
+  const { maxPages = Infinity } = opts;
+  let token: string | undefined;
+  for (let page = 0; page < maxPages; page++) {
+    const { items, nextPageToken } = pick(await fetchPage(token));
+    for (const it of items ?? []) yield it;
+    if (!nextPageToken || nextPageToken === token) return;
+    token = nextPageToken;
+  }
+}

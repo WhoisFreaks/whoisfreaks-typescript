@@ -78,7 +78,10 @@ import {
   DNSApi,
   DomainAvailabilityApi,
   TyposquattingApi,
+  NotFoundError,
+  RateLimitError,
   ResponseError,
+  paginateByToken,
 } from 'whoisfreaks';
 
 const config = new Configuration({ apiKey: process.env.WHOISFREAKS_API_KEY });
@@ -147,6 +150,20 @@ Find every domain registered with a keyword, such as a company name or registran
 const matches = await whois.whoisReverse({ keyword: 'whoisfreaks', page: 1 });
 ```
 
+Reverse WHOIS v3 searches by registrant email and returns 50 domains per page, each with its full WHOIS record. It moves between pages with a token instead of a page number. `paginateByToken` follows the token for you and requests the next page only when you reach it. Each page costs 5 credits, so set `maxPages` to cap the spend.
+
+```typescript
+const records = paginateByToken(
+  (pageToken) => whois.whoisReverseV3({ email: '*@example.com', pageToken }),
+  (page) => ({ items: page.data, nextPageToken: page.nextPageToken }),
+  { maxPages: 5 },
+);
+
+for await (const record of records) {
+  console.log(record.domainName, record.expiryDate);
+}
+```
+
 ## DNS lookup
 
 Pull live DNS records for a domain. Pass `all` or a comma-separated list of record types: `A`, `AAAA`, `MX`, `NS`, `TXT`, `SOA`, `SPF`, `CNAME`.
@@ -177,18 +194,34 @@ Find registered domains that look like typo variants of a brand name. Search by 
 const typos = await new TyposquattingApi(config).typosquatting({ keyword: 'whoisfreaks' });
 ```
 
-To get the next page, pass the `nextPageToken` value from the response as `pageToken`, along with the same keyword or pattern.
+To get the next page, pass the `nextPageToken` value from the response as `pageToken`, along with the same keyword or pattern, or let `paginateByToken` do it.
 
 ## Error handling
 
-Failed requests raise `ResponseError` with the HTTP status code and response body.
+Failed requests throw a subclass of `ResponseError` that matches the HTTP status. `error.status` holds the status code and `error.response` the full HTTP response.
+
+| Class | HTTP status |
+|---|---|
+| `BadRequestError` | 400 |
+| `UnauthorizedError` | 401 |
+| `ForbiddenError` | 403 |
+| `NotFoundError` | 404 |
+| `RateLimitError` | 429 |
+| `ServerError` | 500 to 599 |
+| `ResponseError` | any other status, and the base class of all the above |
+
+A network failure throws `FetchError`, with the reason in `error.cause`.
 
 ```typescript
 try {
   await whois.whoisLive({ domainName: 'whoisfreaks.com' });
 } catch (error) {
-  if (error instanceof ResponseError) {
-    console.error(error.response.status, await error.response.text());
+  if (error instanceof NotFoundError) {
+    console.error('No record for this domain');
+  } else if (error instanceof RateLimitError) {
+    console.error('Rate limit reached, try again later');
+  } else if (error instanceof ResponseError) {
+    console.error(error.status, await error.response.text());
   }
 }
 ```
@@ -207,6 +240,7 @@ All URIs are relative to `https://api.whoisfreaks.com`. Each method links to its
 | WHOISApi | [whoisHistory](src/apis/WHOISApi.ts) | GET /v2.0/whois/history | Historical WHOIS records for a domain |
 | WHOISApi | [whoisLive](src/apis/WHOISApi.ts) | GET /v2.0/whois/live | Live WHOIS Lookup |
 | WHOISApi | [whoisReverse](src/apis/WHOISApi.ts) | GET /v2.0/whois/reverse | Reverse WHOIS lookup by keyword |
+| WHOISApi | [whoisReverseV3](src/apis/WHOISApi.ts) | GET /v3.0/whois/reverse | Reverse WHOIS lookup by email |
 | ASNWHOISApi | [asnWhois](src/apis/ASNWHOISApi.ts) | GET /v2.0/asn-whois | ASN WHOIS Lookup |
 | IPWHOISApi | [ipWhois](src/apis/IPWHOISApi.ts) | GET /v1.0/ip-whois | IP WHOIS Lookup |
 
