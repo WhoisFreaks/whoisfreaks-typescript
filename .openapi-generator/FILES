@@ -134,7 +134,9 @@ src/models/TrustSignals.ts
 src/models/TyposquatSubdomain.ts
 src/models/TyposquatSubdomainsResponse.ts
 src/models/TyposquattingDomain.ts
+src/models/TyposquattingDomainV31.ts
 src/models/TyposquattingResponse.ts
+src/models/TyposquattingResponseV31.ts
 src/models/UpdateFrequencies.ts
 src/models/WhoisHistoricalItem.ts
 src/models/WhoisHistoricalResponse.ts

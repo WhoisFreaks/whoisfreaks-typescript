@@ -18,6 +18,7 @@ import type {
   ErrorResponse,
   TyposquatSubdomainsResponse,
   TyposquattingResponse,
+  TyposquattingResponseV31,
 } from '../models/index';
 import {
     ErrorResponseFromJSON,
@@ -26,6 +27,8 @@ import {
     TyposquatSubdomainsResponseToJSON,
     TyposquattingResponseFromJSON,
     TyposquattingResponseToJSON,
+    TyposquattingResponseV31FromJSON,
+    TyposquattingResponseV31ToJSON,
 } from '../models/index';
 
 export interface SubdomainTyposquattingRequest {
@@ -36,6 +39,13 @@ export interface SubdomainTyposquattingRequest {
 }
 
 export interface TyposquattingRequest {
+    keyword?: string;
+    pattern?: string;
+    pageToken?: string;
+    includeCombos?: boolean;
+}
+
+export interface TyposquattingV31Request {
     keyword?: string;
     pattern?: string;
     pageToken?: string;
@@ -86,6 +96,25 @@ export interface TyposquattingApiInterface {
      * Typosquatting Lookup
      */
     typosquatting(requestParameters: TyposquattingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TyposquattingResponse>;
+
+    /**
+     * Find registered domains that look like a brand. Same request, results and price as v3.0; v3.1 also returns variantType for each domain, which says what kind of lookalike it is. Pass either keyword or pattern, not both. 5 credits per page.
+     * @summary Typosquatting Lookup with Variant Type (v3.1)
+     * @param {string} [keyword] Brand or label to find lookalike domains for. Pass either keyword or pattern, not both.
+     * @param {string} [pattern] Wildcard search string, where \&#39;*\&#39; matches any characters. Pass either keyword or pattern, not both.
+     * @param {string} [pageToken] Token from nextPageToken in the previous response, needed from page 2 onward. Send it with the original keyword or pattern, and send includeCombos again if the first request used it.
+     * @param {boolean} [includeCombos] Set true to also return registered domains whose name starts with the keyword, such as googlepay.net for google. Works only with keyword and is ignored with pattern. Send it again with pageToken on every page.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof TyposquattingApiInterface
+     */
+    typosquattingV31Raw(requestParameters: TyposquattingV31Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<TyposquattingResponseV31>>;
+
+    /**
+     * Find registered domains that look like a brand. Same request, results and price as v3.0; v3.1 also returns variantType for each domain, which says what kind of lookalike it is. Pass either keyword or pattern, not both. 5 credits per page.
+     * Typosquatting Lookup with Variant Type (v3.1)
+     */
+    typosquattingV31(requestParameters: TyposquattingV31Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TyposquattingResponseV31>;
 
 }
 
@@ -187,6 +216,54 @@ export class TyposquattingApi extends runtime.BaseAPI implements TyposquattingAp
      */
     async typosquatting(requestParameters: TyposquattingRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TyposquattingResponse> {
         const response = await this.typosquattingRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Find registered domains that look like a brand. Same request, results and price as v3.0; v3.1 also returns variantType for each domain, which says what kind of lookalike it is. Pass either keyword or pattern, not both. 5 credits per page.
+     * Typosquatting Lookup with Variant Type (v3.1)
+     */
+    async typosquattingV31Raw(requestParameters: TyposquattingV31Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<TyposquattingResponseV31>> {
+        const queryParameters: any = {};
+
+        if (requestParameters['keyword'] != null) {
+            queryParameters['keyword'] = requestParameters['keyword'];
+        }
+
+        if (requestParameters['pattern'] != null) {
+            queryParameters['pattern'] = requestParameters['pattern'];
+        }
+
+        if (requestParameters['pageToken'] != null) {
+            queryParameters['pageToken'] = requestParameters['pageToken'];
+        }
+
+        if (requestParameters['includeCombos'] != null) {
+            queryParameters['includeCombos'] = requestParameters['includeCombos'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            queryParameters["apiKey"] = await this.configuration.apiKey("apiKey"); // ApiKeyAuth authentication
+        }
+
+        const response = await this.request({
+            path: `/v3.1/domain/typos`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => TyposquattingResponseV31FromJSON(jsonValue));
+    }
+
+    /**
+     * Find registered domains that look like a brand. Same request, results and price as v3.0; v3.1 also returns variantType for each domain, which says what kind of lookalike it is. Pass either keyword or pattern, not both. 5 credits per page.
+     * Typosquatting Lookup with Variant Type (v3.1)
+     */
+    async typosquattingV31(requestParameters: TyposquattingV31Request = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TyposquattingResponseV31> {
+        const response = await this.typosquattingV31Raw(requestParameters, initOverrides);
         return await response.value();
     }
 
